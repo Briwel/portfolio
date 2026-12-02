@@ -36,10 +36,10 @@ export const staticProjects = [
   },
   {
     id: 4,
-    Title: "Rappels de factures SONEB (concept)",
-    Description: "Concept d'outil de suivi des factures SONEB impayées : consulter les montants et échéances encore valides, puis recevoir un rappel par e-mail chaque jour jusqu'à la date limite.",
+    Title: "Rappels de factures SONEB",
+    Description: "Outil de scraping déjà développé pour consulter les factures SONEB impayées, vérifier leur date limite de paiement et recevoir un rappel par e-mail chaque jour jusqu'à l'échéance. Le dépôt GitHub et la mise en ligne sont prévus prochainement.",
     Img: "/soneb-reminders.svg",
-    Status: "Concept en cours",
+    Status: "Publication prochaine",
     Github: null,
     TechStack: [],
     Features: [

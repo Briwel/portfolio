@@ -388,7 +388,7 @@ const ProjectDetails = () => {
                 <div className="bg-white/[0.02] backdrop-blur-xl rounded-2xl p-8 border border-white/10 space-y-6 transition-colors duration-300">
                   <h3 className="text-xl font-semibold text-gray-900 dark:text-white/90 flex items-center gap-3">
                     <Star className="w-5 h-5 text-yellow-400" />
-                    {project.Status ? "Fonctionnalités prévues" : "Key Features"}
+                    Fonctionnalités clés
                   </h3>
                   {project.Features.length > 0 ? (
                     <ul className="list-none space-y-2">
