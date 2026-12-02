@@ -262,6 +262,7 @@ export default function FullWidthTabs() {
                       Title={project.Title}
                       Description={project.Description}
                       Link={project.Link}
+                      IsLogo={project.IsLogo}
                       Status={project.Status}
                       id={project.id}
                     />

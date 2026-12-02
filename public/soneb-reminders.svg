@@ -4,7 +4,7 @@
       <stop stop-color="#0f172a"/>
       <stop offset="1" stop-color="#164e63"/>
     </linearGradient>
-    <linearGradient id="accent" x1="300" y1="180" x2="900" y2="460" gradientUnits="userSpaceOnUse">
+    <linearGradient id="accent" x1="170" y1="120" x2="490" y2="480" gradientUnits="userSpaceOnUse">
       <stop stop-color="#38bdf8"/>
       <stop offset="1" stop-color="#a78bfa"/>
     </linearGradient>
@@ -12,11 +12,14 @@
   <rect width="1200" height="600" rx="32" fill="url(#background)"/>
   <circle cx="1030" cy="90" r="220" fill="#38bdf8" fill-opacity=".08"/>
   <circle cx="110" cy="550" r="250" fill="#a78bfa" fill-opacity=".1"/>
-  <rect x="375" y="95" width="330" height="410" rx="24" fill="#f8fafc"/>
-  <path d="M440 175h200M440 225h145M440 305h200M440 355h160" stroke="#94a3b8" stroke-linecap="round" stroke-width="16"/>
-  <rect x="440" y="405" width="200" height="48" rx="16" fill="#fee2e2"/>
-  <circle cx="470" cy="429" r="10" fill="#ef4444"/>
-  <path d="M760 275h130a28 28 0 0 1 28 28v91a28 28 0 0 1-28 28h-54l-42 34v-34h-34a28 28 0 0 1-28-28v-91a28 28 0 0 1 28-28Z" fill="url(#accent)"/>
-  <path d="m785 335 28 24 53-58" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="15"/>
-  <text x="600" y="552" fill="#e2e8f0" font-family="Arial, sans-serif" font-size="30" font-weight="700" text-anchor="middle">RAPPELS DE FACTURES SONEB</text>
+  <rect x="110" y="110" width="380" height="380" rx="100" fill="url(#accent)"/>
+  <path d="M300 177c-29 44-81 101-81 160a81 81 0 0 0 162 0c0-59-52-116-81-160Z" fill="#fff"/>
+  <path d="M380 350a55 55 0 0 1 110 0v45l19 22H361l19-22v-45Z" fill="#0f172a"/>
+  <circle cx="435" cy="445" r="12" fill="#0f172a"/>
+  <circle cx="478" cy="322" r="15" fill="#fbbf24"/>
+  <text x="575" y="265" fill="#e2e8f0" font-family="Arial, sans-serif" font-size="29" font-weight="700" letter-spacing="5">PROJET</text>
+  <text x="575" y="337" fill="#fff" font-family="Arial, sans-serif" font-size="54" font-weight="700">RAPPELS DE FACTURES</text>
+  <text x="578" y="398" fill="#7dd3fc" font-family="Arial, sans-serif" font-size="34" font-weight="600" letter-spacing="4">SONEB</text>
+  <path d="M578 436h420" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>
+  <text x="578" y="476" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="22">Suivi des impayés et des échéances</text>
 </svg>

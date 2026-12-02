@@ -3,7 +3,7 @@ import { ExternalLink, ArrowRight } from "lucide-react";
 import PropTypes from "prop-types";
 import { toSlug } from "../utils/slug";
 
-const CardProject = ({ Img, Title, Description, Link: ProjectLink, Status, id }) => {
+const CardProject = ({ Img, Title, Description, Link: ProjectLink, IsLogo, Status, id }) => {
   const handleLiveDemo = (e) => {
     if (!ProjectLink) {
       console.log("ProjectLink kosong");
@@ -26,11 +26,11 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, Status, id })
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10 opacity-50 group-hover:opacity-70 transition-opacity duration-300"></div>
 
         <div className="relative p-5 z-10">
-          <div className="relative overflow-hidden rounded-lg">
+          <div className={`relative overflow-hidden rounded-lg ${IsLogo ? "aspect-[16/8] bg-white dark:bg-slate-950/60 p-5 flex items-center justify-center" : ""}`}>
             <img
               src={Img}
               alt={Title}
-              className="w-full h-full object-cover aspect-[16/8] transform group-hover:scale-105 transition-transform duration-500"
+              className={`w-full h-full ${IsLogo ? "object-contain" : "object-cover aspect-[16/8] group-hover:scale-105"} transform transition-transform duration-500`}
             />
           </div>
 
@@ -94,6 +94,7 @@ CardProject.propTypes = {
   Title: PropTypes.string.isRequired,
   Description: PropTypes.string.isRequired,
   Link: PropTypes.string,
+  IsLogo: PropTypes.bool,
   Status: PropTypes.string,
   id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 };
