@@ -1,5 +1,6 @@
 import { useEffect, useState, memo, useMemo } from "react"
 import { FileText, Code, Award, Globe, ArrowUpRight, Sparkles, UserCheck } from "lucide-react"
+import { staticProjects } from "../data/projects"
 import AOS from 'aos'
 import 'aos/dist/aos.css'
 
@@ -114,7 +115,7 @@ const AboutPage = () => {
         (today < new Date(today.getFullYear(), startDate.getMonth(), startDate.getDate()) ? 1 : 0);
 
       setStats({
-        totalProjects: storedProjects.length + 1,
+        totalProjects: storedProjects.length + staticProjects.length,
         YearExperience: experience
       });
     };
