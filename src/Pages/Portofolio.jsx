@@ -10,20 +10,10 @@ import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import CardProject from "../components/CardProject";
 import TechStackIcon from "../components/TechStackIcon";
+import { staticProjects } from "../data/projects";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import { Code, Boxes } from "lucide-react";
-
-// Données statiques pour les projets
-const staticProjects = [
-  {
-    id: 1,
-    Title: "Plateforme de Partitions (Chœur Hangbé)",
-    Description: "Application web pour musiciens avec lecteur audio, filtres SATB et achat sécurisé.",
-    Link: "https://choeur-hangbe.ai.studio/",
-    Img: "/hangbe.jpg"
-  }
-];
 
 const ToggleButton = ({ onClick, isShowingMore }) => (
   <button
@@ -272,6 +262,7 @@ export default function FullWidthTabs() {
                       Title={project.Title}
                       Description={project.Description}
                       Link={project.Link}
+                      Status={project.Status}
                       id={project.id}
                     />
                   </div>

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { toSlug } from "../utils/slug";
+import { staticProjects } from "../data/projects";
 
 const CaseStudySection = ({ title, children, icon: Icon }) => (
   <motion.div 
@@ -149,18 +150,7 @@ const ProjectDetails = () => {
     // Simulate loading for 3 seconds as requested
     const timer = setTimeout(() => {
       const storedProjects = JSON.parse(localStorage.getItem("projects")) || [];
-      // Fallback to staticProjects if not in localStorage, assuming it's available or we mock it
-      const staticProjects = [
-        {
-          id: 1,
-          Title: "Plateforme de Partitions (Chœur Hangbé)",
-          Description: "Application web pour musiciens avec lecteur audio, filtres SATB et achat sécurisé.",
-          Link: "https://choeur-hangbe.ai.studio/",
-          Img: "/hangbe.jpg"
-        }
-      ];
-      
-      const projectsToSearch = storedProjects.length > 0 ? storedProjects : staticProjects;
+      const projectsToSearch = [...storedProjects, ...staticProjects];
       
       const selectedProject = projectsToSearch.find(
         (p) => toSlug(p.Title) === slug,
@@ -175,7 +165,7 @@ const ProjectDetails = () => {
             "Console d'administration complète avec suivi en temps réel."
           ],
           TechStack: selectedProject.TechStack || ['React 18', 'Node.js', 'Firestore', 'FedaPay', 'Resend'],
-          Github: selectedProject.Github || "https://github.com/Briwel",
+          Github: selectedProject.Github === undefined ? "https://github.com/Briwel" : selectedProject.Github,
         });
       }
       setLoading(false);
@@ -335,30 +325,34 @@ const ProjectDetails = () => {
                 <ProjectStats project={project} />
 
                 <div className="flex flex-wrap gap-3 md:gap-4">
-                  <a
-                    href={project.Link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group relative inline-flex items-center space-x-1.5 md:space-x-2 px-4 md:px-8 py-2.5 md:py-4 bg-gradient-to-r from-blue-600/10 to-purple-600/10 hover:from-blue-600/20 hover:to-purple-600/20 text-blue-300 rounded-xl transition-all duration-300 border border-blue-500/20 hover:border-blue-500/40 backdrop-blur-xl overflow-hidden text-sm md:text-base"
-                  >
-                    <div className="absolute inset-0 translate-y-[100%] bg-gradient-to-r from-blue-600/10 to-purple-600/10 transition-transform duration-300 group-hover:translate-y-[0%]" />
-                    <ExternalLink className="relative w-4 h-4 md:w-5 md:h-5 group-hover:rotate-12 transition-transform" />
-                    <span className="relative font-medium">Live Demo</span>
-                  </a>
+                  {project.Link && (
+                    <a
+                      href={project.Link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group relative inline-flex items-center space-x-1.5 md:space-x-2 px-4 md:px-8 py-2.5 md:py-4 bg-gradient-to-r from-blue-600/10 to-purple-600/10 hover:from-blue-600/20 hover:to-purple-600/20 text-blue-300 rounded-xl transition-all duration-300 border border-blue-500/20 hover:border-blue-500/40 backdrop-blur-xl overflow-hidden text-sm md:text-base"
+                    >
+                      <div className="absolute inset-0 translate-y-[100%] bg-gradient-to-r from-blue-600/10 to-purple-600/10 transition-transform duration-300 group-hover:translate-y-[0%]" />
+                      <ExternalLink className="relative w-4 h-4 md:w-5 md:h-5 group-hover:rotate-12 transition-transform" />
+                      <span className="relative font-medium">Live Demo</span>
+                    </a>
+                  )}
 
-                  <a
-                    href={project.Github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group relative inline-flex items-center space-x-1.5 md:space-x-2 px-4 md:px-8 py-2.5 md:py-4 bg-gradient-to-r from-purple-600/10 to-pink-600/10 hover:from-purple-600/20 hover:to-pink-600/20 text-purple-300 rounded-xl transition-all duration-300 border border-purple-500/20 hover:border-purple-500/40 backdrop-blur-xl overflow-hidden text-sm md:text-base"
-                    onClick={(e) =>
-                      !handleGithubClick(project.Github) && e.preventDefault()
-                    }
-                  >
-                    <div className="absolute inset-0 translate-y-[100%] bg-gradient-to-r from-purple-600/10 to-pink-600/10 transition-transform duration-300 group-hover:translate-y-[0%]" />
-                    <Github className="relative w-4 h-4 md:w-5 md:h-5 group-hover:rotate-12 transition-transform" />
-                    <span className="relative font-medium">Github</span>
-                  </a>
+                  {project.Github && (
+                    <a
+                      href={project.Github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group relative inline-flex items-center space-x-1.5 md:space-x-2 px-4 md:px-8 py-2.5 md:py-4 bg-gradient-to-r from-purple-600/10 to-pink-600/10 hover:from-purple-600/20 hover:to-pink-600/20 text-purple-300 rounded-xl transition-all duration-300 border border-purple-500/20 hover:border-purple-500/40 backdrop-blur-xl overflow-hidden text-sm md:text-base"
+                      onClick={(e) =>
+                        !handleGithubClick(project.Github) && e.preventDefault()
+                      }
+                    >
+                      <div className="absolute inset-0 translate-y-[100%] bg-gradient-to-r from-purple-600/10 to-pink-600/10 transition-transform duration-300 group-hover:translate-y-[0%]" />
+                      <Github className="relative w-4 h-4 md:w-5 md:h-5 group-hover:rotate-12 transition-transform" />
+                      <span className="relative font-medium">Github</span>
+                    </a>
+                  )}
                 </div>
 
                 <div className="space-y-4 md:space-y-6">
@@ -387,7 +381,6 @@ const ProjectDetails = () => {
                     src={project.Img}
                     alt={project.Title}
                     className="w-full object-cover transform transition-transform duration-700 will-change-transform group-hover:scale-105"
-                    onLoad={() => setIsImageLoaded(true)}
                   />
                   <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/10 transition-colors duration-300 rounded-2xl" />
                 </div>
@@ -395,7 +388,7 @@ const ProjectDetails = () => {
                 <div className="bg-white/[0.02] backdrop-blur-xl rounded-2xl p-8 border border-white/10 space-y-6 transition-colors duration-300">
                   <h3 className="text-xl font-semibold text-gray-900 dark:text-white/90 flex items-center gap-3">
                     <Star className="w-5 h-5 text-yellow-400" />
-                    Key Features
+                    {project.Status ? "Fonctionnalités prévues" : "Key Features"}
                   </h3>
                   {project.Features.length > 0 ? (
                     <ul className="list-none space-y-2">

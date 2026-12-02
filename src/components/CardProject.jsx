@@ -1,9 +1,9 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, ArrowRight } from "lucide-react";
+import PropTypes from "prop-types";
 import { toSlug } from "../utils/slug";
 
-const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
+const CardProject = ({ Img, Title, Description, Link: ProjectLink, Status, id }) => {
   const handleLiveDemo = (e) => {
     if (!ProjectLink) {
       console.log("ProjectLink kosong");
@@ -55,6 +55,10 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
                   <span className="text-sm font-medium">Live Demo</span>
                   <ExternalLink className="w-4 h-4" />
                 </a>
+              ) : Status ? (
+                <span className="text-amber-600 dark:text-amber-300 text-sm">
+                  {Status}
+                </span>
               ) : (
                 <span className="text-gray-500 text-sm">
                   Demo Not Available
@@ -83,6 +87,15 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
       </div>
     </div>
   );
+};
+
+CardProject.propTypes = {
+  Img: PropTypes.string.isRequired,
+  Title: PropTypes.string.isRequired,
+  Description: PropTypes.string.isRequired,
+  Link: PropTypes.string,
+  Status: PropTypes.string,
+  id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 };
 
 export default CardProject;
