@@ -67,11 +67,6 @@ export default function Footer() {
 					</p>
 					<span className="label flex items-center gap-2">
 						BÉNIN
-						<span className="flex h-3 w-4 items-stretch" aria-hidden="true">
-							<span className="flex-1 border border-line-soft bg-[#008751]" />
-							<span className="flex-1 border-y border-line-soft bg-[#fcd116]" />
-							<span className="flex-1 border border-line-soft bg-[#e8112d]" />
-						</span>
 					</span>
 					<a href="#intro" className="label transition-colors hover:text-accent">
 						RETOUR EN HAUT
