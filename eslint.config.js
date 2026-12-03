@@ -29,6 +29,11 @@ export default [
       ...react.configs['jsx-runtime'].rules,
       ...reactHooks.configs.recommended.rules,
       'react/jsx-no-target-blank': 'off',
+      // Projet JS sans TypeScript ni PropTypes : le contenu est centralisé
+      // dans src/data/content.js et validé par le build.
+      'react/prop-types': 'off',
+      // Les textes français contiennent des apostrophes typographiques.
+      'react/no-unescaped-entities': 'off',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

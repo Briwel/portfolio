@@ -5,51 +5,60 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/avif" href="/Photo.avif" />
-  <!-- preload Google Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     rel="preload"
     as="style"
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
     onload="this.onload=null;this.rel='stylesheet'"
-  >
-
+  />
   <noscript>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-    >
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
   </noscript>
-  
-  <!-- SEO Utama -->
-  <title>Briwel DODAHO | Développeur Full-Stack</title>
-  <meta name="description" content="Site officiel de Briwel DODAHO, Développeur Full-Stack. Je transforme vos idées complexes en solutions numériques innovantes." />
-  <meta name="keywords" content="Briwel DODAHO, Développeur Full-Stack, Portfolio Briwel" />
+
+  <!-- Theme init (avant le premier paint, évite tout flash) -->
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("bd-theme");
+        if (theme === "dark") document.documentElement.dataset.theme = "dark";
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- SEO -->
+  <title>Briwel DODAHO — Développeur full-stack</title>
+  <meta
+    name="description"
+    content="Portfolio de Briwel DODAHO, développeur full-stack au Bénin. Applications web et mobiles rapides, accessibles et durables — React, NestJS, Prisma, Flutter."
+  />
+  <meta name="keywords" content="Briwel DODAHO, Développeur full-stack, Portfolio, React, NestJS, Flutter, Bénin" />
   <meta name="author" content="Briwel DODAHO" />
 
-  <!-- Google Search Console -->
-
-
   <!-- Theme / PWA -->
-  <meta name="theme-color" content="#030014" />
+  <meta name="theme-color" content="#f3efe6" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://briweldodaho.com/" />
-  <meta property="og:title" content="Briwel DODAHO | Développeur Full-Stack" />
-  <meta property="og:description" content="Site officiel et portfolio de Briwel DODAHO, Développeur Full-Stack." />
+  <meta property="og:title" content="Briwel DODAHO — Développeur full-stack" />
+  <meta property="og:description" content="Portfolio de Briwel DODAHO, développeur full-stack. Applications web et mobiles rapides, accessibles et durables." />
   <meta property="og:image" content="https://briweldodaho.com/Photo.jpg" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://briweldodaho.com/" />
-  <meta name="twitter:title" content="Briwel DODAHO | Développeur Full-Stack" />
-  <meta name="twitter:description" content="Site officiel et portfolio de Briwel DODAHO." />
+  <meta name="twitter:title" content="Briwel DODAHO — Développeur full-stack" />
+  <meta name="twitter:description" content="Portfolio de Briwel DODAHO, développeur full-stack." />
   <meta name="twitter:image" content="https://briweldodaho.com/Photo.jpg" />
 
   <!-- Canonical -->
@@ -63,8 +72,8 @@
     "name": "Briwel DODAHO",
     "url": "https://briweldodaho.com",
     "image": "https://briweldodaho.com/Photo.jpg",
-    "jobTitle": "Développeur Full-Stack",
-    "description": "Je transforme vos idées complexes en solutions numériques innovantes.",
+    "jobTitle": "Développeur full-stack",
+    "description": "Développeur full-stack diplômé en Génie Logiciel.",
     "sameAs": [
       "https://www.linkedin.com/in/briwel-dodaho-5a6230423",
       "https://github.com/Briwel"
@@ -74,17 +83,7 @@
 </head>
 
 <body>
-  <!-- Konten teks penting untuk SEO -->
-  <header style="display:none">
-    <h1>Briwel DODAHO</h1>
-    <p>
-      Je transforme vos idées complexes en solutions numériques innovantes.
-    </p>
-  </header>
-
-  <!-- Root React -->
   <div id="root"></div>
-
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
