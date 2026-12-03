@@ -72,7 +72,7 @@ export const projects = [
 		tech: ["React 18", "Node.js", "Firestore", "FedaPay", "Resend"],
 		cover: "/hangbe.jpg",
 		coverTone: "dark",
-		link: "https://choeur-hangbe.ai.studio/",
+		link: "http://hangbe.vercel.app/",
 		github: null,
 		status: null,
 	},
