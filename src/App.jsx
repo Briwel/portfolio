@@ -19,7 +19,6 @@ function LegacyProjectRedirect() {
 export default function App() {
 	return (
 		<HelmetProvider>
-			<div className="grain" aria-hidden="true" />
 			<a href="#contenu" className="skip-link">
 				Aller au contenu
 			</a>

@@ -3,16 +3,20 @@ export const profile = {
 	firstName: "Briwel",
 	lastName: "DODAHO",
 	role: "Développeur full-stack",
+	shortRole: "FULL-STACK",
 	tagline:
-		"Je conçois et développe des applications web et mobiles rapides, accessibles et durables — de l'idée au déploiement.",
+		"Conception et développement d'applications web et mobiles — de l'idée au déploiement.",
 	bio: "Développeur full-stack diplômé en Génie Logiciel, j'allie rigueur technique — NestJS, React/Vite, Prisma, PostgreSQL — et sens du produit pour transformer des idées complexes en solutions numériques claires et performantes.",
-	quote:
-		"Allier rigueur technique et expertise métier pour des solutions digitales durables.",
+	intro:
+		"Mon terrain : le web et le mobile, du modèle de données à la dernière interaction. J'aime les architectures simples, les interfaces lisibles et les produits qui tiennent dans la durée.",
 	email: "dodahobriwel@gmail.com",
-	location: "Bénin · GMT+1",
+	location: "Bénin — GMT+1",
+	base: "BÉNIN / GMT+1",
 	experienceSince: 2021,
 	cv: "/Briwel_DODAHO.pdf",
 	photo: "/Photo.jpg",
+	revision: "RÉV. A — 2026.12",
+	planNumber: "BD-PF-2026",
 	socials: [
 		{
 			label: "GitHub",
@@ -36,10 +40,10 @@ export const profile = {
 };
 
 export const navLinks = [
-	{ id: "accueil", href: "#accueil", label: "Accueil", number: "01" },
-	{ id: "projets", href: "#projets", label: "Projets", number: "02" },
-	{ id: "apropos", href: "#apropos", label: "À propos", number: "03" },
-	{ id: "contact", href: "#contact", label: "Contact", number: "04" },
+	{ id: "intro", href: "#intro", label: "INTRO", number: "01" },
+	{ id: "livrables", href: "#livrables", label: "LIVRABLES", number: "02" },
+	{ id: "profil", href: "#profil", label: "PROFIL", number: "03" },
+	{ id: "contact", href: "#contact", label: "CONTACT", number: "04" },
 ];
 
 /**
@@ -54,7 +58,8 @@ export const projects = [
 		index: "01",
 		title: "Chœur Hangbé",
 		subtitle: "Plateforme de partitions",
-		category: "Musique · E-commerce",
+		nature: "Musique / e-commerce",
+		state: "LIVRÉ",
 		description:
 			"Application web pensée pour les choristes : achat de partitions, lecteur audio et filtres par voix. Le paiement est entièrement automatisé et la plateforme embarque une console d'administration pour suivre les transactions en temps réel.",
 		features: [
@@ -76,7 +81,8 @@ export const projects = [
 		index: "02",
 		title: "Trovado",
 		subtitle: "Tourisme au Bénin",
-		category: "Web · Tourisme",
+		nature: "Web / tourisme",
+		state: "LIVRÉ",
 		description:
 			"Plateforme touristique qui met en valeur les destinations et expériences à découvrir au Bénin : découverte de sites, mise en avant du patrimoine local et interface dédiée à l'exploration du tourisme.",
 		features: [
@@ -96,7 +102,8 @@ export const projects = [
 		index: "03",
 		title: "Demeura",
 		subtitle: "Plateforme immobilière",
-		category: "Web · Immobilier",
+		nature: "Web / immobilier",
+		state: "LIVRÉ",
 		description:
 			"Plateforme immobilière pour rechercher des biens, consulter des annonces et mettre en relation clients et agents. Publication et gestion des biens, avec des espaces dédiés à chaque profil.",
 		features: [
@@ -116,7 +123,8 @@ export const projects = [
 		index: "04",
 		title: "Rappels SONEB",
 		subtitle: "Suivi de factures",
-		category: "Outil · Automatisation",
+		nature: "Outil / automatisation",
+		state: "EN PRÉPARATION",
 		description:
 			"Outil développé pour consulter les factures SONEB impayées, vérifier leur date limite de paiement et recevoir un rappel par e-mail chaque jour jusqu'à l'échéance. Le dépôt GitHub et la mise en ligne sont prévus prochainement.",
 		features: [
@@ -142,7 +150,7 @@ export const approach = [
 	{
 		number: "02",
 		title: "Rigueur",
-		text: "Du soin dans chaque détail : modèle de données, accessibilité, performance et jusqu'à la dernière animation.",
+		text: "Du soin dans chaque détail : modèle de données, accessibilité, performance et jusqu'à la dernière interaction.",
 	},
 	{
 		number: "03",
@@ -153,39 +161,39 @@ export const approach = [
 
 export const stack = [
 	{
-		group: "Interfaces",
+		group: "INTERFACES",
 		items: ["React", "Vite", "TypeScript", "Tailwind CSS"],
 	},
 	{
-		group: "Mobile",
+		group: "MOBILE",
 		items: ["Flutter"],
 	},
 	{
-		group: "Serveur",
+		group: "SERVEUR",
 		items: ["NestJS", "Node.js", "Prisma", "PostgreSQL", "Firebase", "Python"],
 	},
 	{
-		group: "Outils",
+		group: "OUTILS",
 		items: ["Git & GitHub", "Vercel", "Postman", "Intégration d'API"],
 	},
 ];
 
-export const marqueeItems = [
-	"React",
-	"NestJS",
-	"TypeScript",
-	"Prisma",
-	"PostgreSQL",
-	"Flutter",
-	"Firebase",
-	"Tailwind CSS",
-	"Vite",
-	"Node.js",
-	"Python",
+export const tickerItems = [
+	"REACT",
+	"NESTJS",
+	"TYPESCRIPT",
+	"PRISMA",
+	"POSTGRESQL",
+	"FLUTTER",
+	"FIREBASE",
+	"TAILWIND CSS",
+	"VITE",
+	"NODE.JS",
+	"PYTHON",
 ];
 
 export const stats = [
-	{ value: 5, suffix: "", label: "années de pratique" },
-	{ value: 4, suffix: "", label: "projets en ligne" },
-	{ value: 11, suffix: "+", label: "technologies" },
+	{ value: 5, suffix: "", label: "ANNÉES DE PRATIQUE" },
+	{ value: 4, suffix: "", label: "LIVRABLES EN LIGNE" },
+	{ value: 11, suffix: "+", label: "TECHNOLOGIES" },
 ];

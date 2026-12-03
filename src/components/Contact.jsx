@@ -1,17 +1,13 @@
 import { useState } from "react";
-import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Send } from "lucide-react";
 import { profile } from "../data/content";
+import Crosshair from "./Crosshair";
 import Reveal from "./Reveal";
-
-const socialIcons = { github: Github, linkedin: Linkedin, mail: Mail };
-const socials = profile.socials.filter((social) => social.icon !== "mail");
 
 const EMPTY_FORM = { name: "", email: "", message: "" };
 
 export default function Contact() {
 	const [form, setForm] = useState(EMPTY_FORM);
 	const [status, setStatus] = useState("idle");
-	const [copied, setCopied] = useState(false);
 
 	const handleChange = (event) => {
 		const { name, value } = event.target;
@@ -44,116 +40,95 @@ export default function Contact() {
 		}
 	};
 
-	const copyEmail = async () => {
-		try {
-			await navigator.clipboard.writeText(profile.email);
-			setCopied(true);
-			window.setTimeout(() => setCopied(false), 2200);
-		} catch {
-			/* le presse-papiers n'est pas disponible */
-		}
-	};
-
 	return (
-		<section id="contact" className="border-t border-line py-20 sm:py-28">
+		<section id="contact" className="border-t border-line py-14 sm:py-20">
 			<div className="wrap">
-				<Reveal as="header" className="flex items-end justify-between gap-6">
-					<div className="flex items-baseline gap-4 sm:gap-6">
-						<span className="eyebrow">04</span>
-						<h2 className="t-section">Contact</h2>
+				<div className="border-t-2 border-ink pt-3">
+					<div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+						<div className="flex items-baseline gap-3 sm:gap-5">
+							<span className="label-strong">PLAN 04</span>
+							<h2 className="t-title">CONTACT</h2>
+						</div>
+						<span className="label pb-1">
+							BON DE DEMANDE — FORMULAIRE 04-A
+						</span>
 					</div>
-					<span className="eyebrow hidden shrink-0 sm:block">
-						Parlons de votre projet
-					</span>
-				</Reveal>
+					<div className="ticks mt-3" aria-hidden="true" />
+				</div>
 
-				<div className="mt-12 grid gap-14 lg:grid-cols-12 lg:gap-16">
-					<div className="lg:col-span-6">
+				<div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-10">
+					<div className="lg:col-span-5">
 						<Reveal>
-							<h2 className="t-contact">
-								Un projet
+							<h2 className="t-title">
+								OUVRONS
 								<br />
-								<span className="italic text-accent">en tête&nbsp;?</span>
+								LE DOSSIER<span className="text-accent">.</span>
 							</h2>
-							<p className="mt-6 max-w-md text-base leading-relaxed text-soft sm:text-lg">
-								Parlons-en. Décrivez votre idée en quelques lignes : je reviens
-								vers vous avec une approche claire.
+							<p className="mt-4 max-w-sm text-base leading-relaxed text-ink-2">
+								Décrivez votre besoin en quelques lignes : je reviens vers vous
+								avec une approche claire.
 							</p>
 						</Reveal>
 
-						<Reveal delay={80} className="mt-10">
-							<p className="eyebrow">Email</p>
-							<div className="mt-3 flex items-center gap-3">
-								<a
-									href={`mailto:${profile.email}`}
-									className="link-underline break-all font-display text-xl sm:text-3xl"
-								>
-									{profile.email}
-								</a>
-								<button
-									type="button"
-									onClick={copyEmail}
-									className="icon-btn"
-									aria-label={
-										copied ? "Adresse e-mail copiée" : "Copier l'adresse e-mail"
-									}
-								>
-									{copied ? (
-										<Check className="h-4 w-4 text-accent" strokeWidth={1.5} />
-									) : (
-										<Copy className="h-4 w-4" strokeWidth={1.5} />
-									)}
-								</button>
-							</div>
+						<Reveal delay={80} className="mt-8 border-t border-line pt-4">
+							<p className="label">EMAIL DIRECT</p>
+							<a
+								href={`mailto:${profile.email}`}
+								className="mt-2 block break-all font-mono text-base tracking-[0.04em] underline decoration-line underline-offset-4 transition-colors hover:text-accent sm:text-lg"
+							>
+								{profile.email}
+							</a>
 						</Reveal>
 
-						<Reveal delay={140} className="mt-10">
-							<p className="eyebrow">Réseaux</p>
-							<ul className="mt-3 border-t border-line">
-								{socials.map((social) => {
-									const Icon = socialIcons[social.icon] || ArrowUpRight;
-									return (
-										<li key={social.label}>
-											<a
-												href={social.url}
-												target="_blank"
-												rel="noopener noreferrer"
-												className="group flex items-center justify-between gap-4 border-b border-line py-4"
-											>
-												<span className="flex items-center gap-3 text-sm">
-													<Icon
-														className="h-4 w-4 text-muted"
-														strokeWidth={1.5}
-													/>
+						<Reveal delay={140} className="mt-8 border-t border-line pt-4">
+							<p className="label">RÉSEAUX / INDEX</p>
+							<ul className="mt-2">
+								{profile.socials.slice(0, 2).map((social, index) => (
+									<li key={social.label} className="border-b border-line">
+										<a
+											href={social.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="group flex items-baseline justify-between gap-4 py-3"
+										>
+											<span className="flex items-baseline gap-3">
+												<span className="label">
+													{String(index + 1).padStart(2, "0")}
+												</span>
+												<span className="font-display text-lg uppercase leading-none transition-colors group-hover:text-accent">
 													{social.label}
 												</span>
-												<span className="flex items-center gap-3 eyebrow">
-													<span className="hidden sm:inline">
-														{social.handle}
-													</span>
-													<ArrowUpRight
-														className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45 group-hover:text-accent"
-														strokeWidth={1.5}
-													/>
-												</span>
-											</a>
-										</li>
-									);
-								})}
+											</span>
+											<span className="label">{social.handle}</span>
+										</a>
+									</li>
+								))}
 							</ul>
+						</Reveal>
+
+						<Reveal delay={200} className="mt-8 flex items-start gap-3">
+							<Crosshair className="mt-0.5 h-5 w-5 shrink-0 text-muted" />
+							<p className="label leading-relaxed">
+								{profile.base} — OUVERT AUX ÉCHANGES
+							</p>
 						</Reveal>
 					</div>
 
-					<div className="lg:col-span-6">
-						<Reveal delay={100}>
+					<div className="lg:col-span-7">
+						<Reveal delay={60}>
 							<form
 								onSubmit={handleSubmit}
-								className="border border-line bg-surface p-6 sm:p-8"
+								className="border border-line bg-sheet"
 							>
-								<div className="space-y-7">
-									<div>
-										<label htmlFor="name" className="field-label">
-											Nom
+								<div className="flex items-center justify-between border-b border-line px-4 py-2">
+									<span className="label-strong">BON DE DEMANDE</span>
+									<span className="label">FORM. 04-A</span>
+								</div>
+
+								<div className="grid sm:grid-cols-2">
+									<div className="border-b border-line p-4 sm:border-r">
+										<label htmlFor="name" className="label">
+											ÉMETTEUR / NOM
 										</label>
 										<input
 											id="name"
@@ -164,13 +139,13 @@ export default function Contact() {
 											value={form.name}
 											onChange={handleChange}
 											placeholder="Votre nom"
-											className="field"
+											className="field mt-1 px-0 pb-0 pt-2"
 										/>
 									</div>
 
-									<div>
-										<label htmlFor="email" className="field-label">
-											Email
+									<div className="border-b border-line p-4">
+										<label htmlFor="email" className="label">
+											COURRIEL
 										</label>
 										<input
 											id="email"
@@ -181,52 +156,55 @@ export default function Contact() {
 											value={form.email}
 											onChange={handleChange}
 											placeholder="vous@exemple.com"
-											className="field"
+											className="field mt-1 px-0 pb-0 pt-2"
 										/>
 									</div>
+								</div>
 
-									<div>
-										<label htmlFor="message" className="field-label">
-											Message
-										</label>
-										<textarea
-											id="message"
-											name="message"
-											required
-											rows={4}
-											value={form.message}
-											onChange={handleChange}
-											placeholder="Quelques lignes sur votre projet…"
-											className="field resize-none"
-										/>
-									</div>
+								<div className="border-b border-line p-4">
+									<label htmlFor="message" className="label">
+										DESCRIPTION DU BESOIN
+									</label>
+									<textarea
+										id="message"
+										name="message"
+										required
+										rows={5}
+										value={form.message}
+										onChange={handleChange}
+										placeholder="Quelques lignes sur votre projet…"
+										className="field mt-1 resize-none px-0 pb-0 pt-2"
+									/>
+								</div>
 
+								<div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
 									<button
 										type="submit"
 										disabled={status === "sending"}
-										className="btn-solid w-full disabled:cursor-not-allowed disabled:opacity-60"
+										className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
 									>
-										{status === "sending" ? "Envoi en cours…" : "Envoyer le message"}
-										<Send className="h-3.5 w-3.5" strokeWidth={1.5} />
+										{status === "sending"
+											? "TRANSMISSION…"
+											: "TRANSMETTRE LE BON"}
 									</button>
+									<p className="label">RÉPONSE PAR E-MAIL</p>
 								</div>
 
-								<div aria-live="polite" className="mt-4 min-h-[1.5rem] text-sm">
+								<div aria-live="polite" className="px-4 pb-4">
 									{status === "success" && (
-										<p className="text-ink">
-											Merci ! Votre message a bien été envoyé.
+										<p className="label text-accent">
+											BON REÇU — MESSAGE ENVOYÉ. MERCI.
 										</p>
 									)}
 									{status === "error" && (
-										<p className="text-accent">
-											L'envoi a échoué. Écrivez-moi directement à{" "}
+										<p className="label text-accent">
+											ÉCHEC DE TRANSMISSION — ÉCRIVEZ À{" "}
 											<a
 												href={`mailto:${profile.email}`}
-												className="link-underline"
+												className="underline underline-offset-2"
 											>
 												{profile.email}
 											</a>
-											.
 										</p>
 									)}
 								</div>

@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowUp } from "lucide-react";
 import { profile } from "../data/content";
 
-function useLocalTime() {
+function useClock() {
 	const [time, setTime] = useState("");
 
 	useEffect(() => {
@@ -22,51 +21,61 @@ function useLocalTime() {
 }
 
 export default function Footer() {
-	const time = useLocalTime();
+	const time = useClock();
+
+	const cells = [
+		{ key: "ÉDITION", value: "2026" },
+		{ key: "HEURE — BÉNIN", value: time || "—" },
+		{ key: "CONTACT", value: profile.email },
+		{ key: "COORDONNÉES", value: "BÉNIN / GMT+1" },
+	];
 
 	return (
 		<footer className="border-t border-line">
-			<div className="wrap pb-10 pt-16 sm:pt-20">
-				<div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-					<div>
-						<p className="eyebrow">Briwel DODAHO — Portfolio 2026</p>
-						<p className="t-contact mt-4">
-							Travaillons{" "}
-							<span className="italic text-accent">ensemble.</span>
-						</p>
-						<a
-							href={`mailto:${profile.email}`}
-							className="link-underline mt-6 inline-block text-lg text-soft sm:text-xl"
-						>
-							{profile.email}
-						</a>
-					</div>
-
-					<div className="flex flex-wrap items-center gap-x-8 gap-y-4 eyebrow">
-						<a
-							href="#accueil"
-							className="group inline-flex items-center gap-2 text-ink"
-						>
-							Haut de page
-							<ArrowUp
-								className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-1"
-								strokeWidth={1.5}
-							/>
-						</a>
-						<a href={profile.cv} download className="transition-colors duration-300 hover:text-ink">
-							CV
-						</a>
-						<span className="tabular-nums">
-							{time} — Bénin
-						</span>
+			<div className="wrap">
+				<div className="flex flex-col gap-4 border-b border-line py-8 lg:flex-row lg:items-end lg:justify-between">
+					<p className="t-title">
+						BRIWEL <span className="outline">DODAHO</span>
+					</p>
+					<div className="flex items-center justify-between gap-6 lg:flex-col lg:items-end">
+						<p className="label">PORTFOLIO / PLAN DE TRAVAIL</p>
+						<p className="label">{profile.revision}</p>
 					</div>
 				</div>
 
-				<div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-					<p className="eyebrow">
-						© {new Date().getFullYear()} Briwel DODAHO — Tous droits réservés
+				<div className="grid grid-cols-2 border-b border-line sm:grid-cols-4">
+					{cells.map((cell, index) => (
+						<div
+							key={cell.key}
+							className={`border-line p-4 ${
+								index % 2 === 0 ? "border-r" : ""
+							} ${index < 2 ? "border-b sm:border-b-0" : ""} ${
+								index === 2 ? "sm:border-r" : ""
+							}`}
+						>
+							<p className="label">{cell.key}</p>
+							<p className="dim mt-1.5 break-all leading-relaxed">
+								{cell.value}
+							</p>
+						</div>
+					))}
+				</div>
+
+				<div className="flex flex-wrap items-center justify-between gap-3 py-4">
+					<p className="label">
+						© {new Date().getFullYear()} BRIWEL DODAHO — TOUS DROITS RÉSERVÉS
 					</p>
-					<p className="eyebrow">Conçu &amp; développé avec soin</p>
+					<span className="label flex items-center gap-2">
+						BÉNIN
+						<span className="flex h-3 w-4 items-stretch" aria-hidden="true">
+							<span className="flex-1 border border-line-soft bg-[#008751]" />
+							<span className="flex-1 border-y border-line-soft bg-[#fcd116]" />
+							<span className="flex-1 border border-line-soft bg-[#e8112d]" />
+						</span>
+					</span>
+					<a href="#intro" className="label transition-colors hover:text-accent">
+						RETOUR EN HAUT
+					</a>
 				</div>
 			</div>
 		</footer>

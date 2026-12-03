@@ -4,27 +4,25 @@ export default {
 	theme: {
 		extend: {
 			colors: {
-				canvas: "var(--canvas)",
-				surface: "var(--surface)",
-				"surface-2": "var(--surface-2)",
+				bg: "var(--bg)",
+				sheet: "var(--sheet)",
+				"sheet-2": "var(--sheet-2)",
 				ink: "var(--ink)",
-				soft: "var(--soft)",
+				"ink-2": "var(--ink-2)",
 				muted: "var(--muted)",
 				line: "var(--line)",
-				"line-strong": "var(--line-strong)",
+				"line-soft": "var(--line-soft)",
 				accent: "var(--accent)",
-				"accent-ink": "var(--accent-ink)",
+				blue: "var(--blue)",
+				stamp: "var(--stamp)",
 			},
 			fontFamily: {
-				display: ['"Instrument Serif"', "Georgia", "serif"],
-				sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-				mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+				sans: ["Archivo", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+				display: ['"Archivo Black"', "Archivo", "Arial Black", "sans-serif"],
+				mono: ['"Space Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
 			},
 			maxWidth: {
 				shell: "90rem",
-			},
-			transitionTimingFunction: {
-				smooth: "cubic-bezier(0.22, 0.61, 0.36, 1)",
 			},
 		},
 	},

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <!-- Basic -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/avif" href="/Photo.avif" />
@@ -12,22 +11,23 @@
   <link
     rel="preload"
     as="style"
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap"
     onload="this.onload=null;this.rel='stylesheet'"
   />
   <noscript>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap"
     />
   </noscript>
 
-  <!-- Theme init (avant le premier paint, évite tout flash) -->
+  <!-- Mode d'affichage : papier (défaut) / cyanotype -->
   <script>
     (function () {
       try {
-        var theme = localStorage.getItem("bd-theme");
-        if (theme === "dark") document.documentElement.dataset.theme = "dark";
+        if (localStorage.getItem("bd-mode") === "cyanotype") {
+          document.documentElement.dataset.mode = "cyanotype";
+        }
       } catch (e) {}
     })();
   </script>
@@ -42,7 +42,7 @@
   <meta name="author" content="Briwel DODAHO" />
 
   <!-- Theme / PWA -->
-  <meta name="theme-color" content="#f3efe6" />
+  <meta name="theme-color" content="#eef1f3" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />

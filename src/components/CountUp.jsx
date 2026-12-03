@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Compteur animé déclenché à l'entrée dans le viewport. */
-export default function CountUp({ to, duration = 1300, className = "" }) {
+export default function CountUp({ to, duration = 1100, className = "" }) {
 	const ref = useRef(null);
 	const [value, setValue] = useState(0);
 

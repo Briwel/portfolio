@@ -1,13 +1,13 @@
 /**
  * Visuel de couverture d'un projet.
- * Gère les trois cas : logo clair sur fond sombre, logo sur fond clair,
- * et visuel autonome (screenshot / carte).
+ * "dark"  : logo clair sur fond sombre
+ * "light" : logo sur fond blanc (image contenue)
+ * "art"   : visuel autonome (image en cover)
  */
 export default function CoverMedia({
 	project,
 	className = "",
 	imageClassName = "",
-	sizes,
 }) {
 	const { cover, coverTone, title } = project;
 
@@ -16,7 +16,7 @@ export default function CoverMedia({
 			? "bg-[#0b0b0b]"
 			: coverTone === "light"
 				? "bg-white"
-				: "bg-surface";
+				: "bg-sheet-2";
 
 	const fit = coverTone === "light" ? "object-contain p-[9%]" : "object-cover";
 
@@ -27,7 +27,6 @@ export default function CoverMedia({
 				alt={`Aperçu du projet ${title}`}
 				loading="lazy"
 				decoding="async"
-				sizes={sizes}
 				className={`h-full w-full ${fit} ${imageClassName}`}
 			/>
 		</div>

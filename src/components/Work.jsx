@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { projects } from "../data/content";
 import CoverMedia from "./CoverMedia";
 import Reveal from "./Reveal";
+
+const COLUMNS =
+	"lg:grid-cols-[3.5rem_minmax(0,1.8fr)_minmax(0,1.1fr)_minmax(0,1.4fr)_8.5rem_4rem]";
 
 export default function Work({ onOpen }) {
 	const [preview, setPreview] = useState(null);
@@ -29,24 +31,35 @@ export default function Work({ onOpen }) {
 	const handleLeave = () => setPreview(null);
 
 	return (
-		<section id="projets" className="py-20 sm:py-28">
+		<section id="livrables" className="border-t border-line py-14 sm:py-20">
 			<div className="wrap">
-				<Reveal
-					as="header"
-					className="flex items-end justify-between gap-6 border-t border-line pt-6"
-				>
-					<div className="flex items-baseline gap-4 sm:gap-6">
-						<span className="eyebrow">02</span>
-						<h2 className="t-section">Projets sélectionnés</h2>
+				<div className="border-t-2 border-ink pt-3">
+					<div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+						<div className="flex items-baseline gap-3 sm:gap-5">
+							<span className="label-strong">PLAN 02</span>
+							<h2 className="t-title">LIVRABLES</h2>
+						</div>
+						<span className="label pb-1">
+							{String(projects.length).padStart(2, "0")} ÉLÉMENTS — ÉCHELLE 1:1
+						</span>
 					</div>
-					<span className="eyebrow hidden shrink-0 sm:block">
-						{String(projects.length).padStart(2, "0")} réalisations
-					</span>
-				</Reveal>
+					<div className="ticks mt-3" aria-hidden="true" />
+				</div>
 
-				<div className="mt-10 border-t border-line sm:mt-14">
+				<div className="mt-8">
+					<div
+						className={`hidden border-b border-line pb-2 lg:grid ${COLUMNS} gap-4`}
+					>
+						<span className="label">N°</span>
+						<span className="label">DÉSIGNATION</span>
+						<span className="label">NATURE</span>
+						<span className="label">TECHNIQUES</span>
+						<span className="label">ÉTAT</span>
+						<span className="label text-right">OUVRIR</span>
+					</div>
+
 					{projects.map((project, index) => (
-						<Reveal key={project.slug} delay={index * 60}>
+						<Reveal key={project.slug} delay={index * 50}>
 							<a
 								href={`/?projet=${project.slug}`}
 								onClick={(event) => {
@@ -56,54 +69,59 @@ export default function Work({ onOpen }) {
 								onMouseEnter={(event) => handleEnter(event, index)}
 								onMouseMove={handleMove}
 								onMouseLeave={handleLeave}
-								className="group grid grid-cols-[2rem_1fr_auto] items-center gap-4 border-b border-line py-7 transition-colors duration-300 hover:bg-surface sm:grid-cols-[3rem_1fr_minmax(0,15rem)_auto] sm:gap-6 sm:py-9"
+								className={`group grid cursor-crosshair grid-cols-[2.5rem_minmax(0,1fr)_2.75rem] items-center gap-3 border-b border-line py-4 transition-colors duration-150 hover:bg-ink hover:text-bg lg:items-center lg:gap-4 ${COLUMNS}`}
 							>
-								<span className="eyebrow self-start pt-1">{project.index}</span>
+								<span className="font-mono text-[10px] uppercase tracking-[0.12em] opacity-70">
+									{project.index}
+								</span>
 
 								<span className="min-w-0">
-									<span className="block font-display text-[clamp(1.7rem,4vw,3rem)] leading-none transition-[transform,color] duration-500 group-hover:translate-x-1 group-hover:text-accent">
+									<span className="block truncate font-display text-xl uppercase leading-none sm:text-2xl">
 										{project.title}
 									</span>
-									<span className="mt-2 block text-sm text-muted sm:hidden">
-										{project.subtitle} — {project.category}
+									<span className="label mt-1.5 block opacity-70 lg:hidden">
+										{project.nature}
 									</span>
 								</span>
 
-								<span className="hidden sm:block">
-									<span className="block text-sm text-soft">{project.subtitle}</span>
-									<span className="mt-1 block eyebrow">
-										{project.tech.length ? project.tech.slice(0, 3).join(" · ") : project.category}
+								<span className="label hidden opacity-80 lg:block">
+									{project.nature}
+								</span>
+
+								<span className="label hidden opacity-80 lg:block">
+									{project.tech.length ? project.tech.join(" / ") : "—"}
+								</span>
+
+								<span className="hidden lg:block">
+									<span
+										className={`inline-block border px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] ${
+											project.state === "LIVRÉ"
+												? "border-current"
+												: "border-dashed border-current"
+										}`}
+									>
+										{project.state}
 									</span>
 								</span>
 
-								<span className="flex items-center justify-end gap-3 sm:gap-4">
-									{project.status && (
-										<span className="hidden rounded-full border border-line px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted sm:inline-block">
-											{project.status}
-										</span>
-									)}
-									<span className="grid h-10 w-10 place-items-center rounded-full border border-line transition-colors duration-500 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink sm:h-11 sm:w-11">
-										<ArrowUpRight
-											className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45"
-											strokeWidth={1.5}
-										/>
-									</span>
+								<span className="grid h-8 w-8 justify-self-end place-items-center border border-current text-base leading-none">
+									+
 								</span>
 							</a>
 						</Reveal>
 					))}
 				</div>
 
-				<Reveal className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-					<p className="max-w-lg text-sm leading-relaxed text-muted">
-						Chaque projet part d'un problème concret : comprendre l'usage,
+				<div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+					<p className="max-w-xl text-sm leading-relaxed text-ink-2">
+						Chaque livrable part d'un problème concret : comprendre l'usage,
 						poser une architecture simple, puis soigner l'expérience jusqu'au
 						détail.
 					</p>
-					<a href="#contact" className="btn-ghost self-start">
-						Un projet en tête ?
+					<a href="#contact" className="btn self-start">
+						OUVRIR UN DOSSIER
 					</a>
-				</Reveal>
+				</div>
 			</div>
 
 			{preview && (
@@ -116,16 +134,20 @@ export default function Work({ onOpen }) {
 					}}
 					aria-hidden="true"
 				>
-					<div className="-rotate-2 border border-line bg-surface p-3 shadow-[0_30px_70px_-25px_rgba(0,0,0,0.45)]">
+					<div className="w-[320px] border border-line bg-sheet p-2 shadow-[10px_10px_0_0_var(--line-soft)]">
+						<div className="flex items-center justify-between border-b border-line px-1 pb-1.5">
+							<span className="label">DÉTAIL A</span>
+							<span className="label">
+								{projects[preview.index].index} / 04
+							</span>
+						</div>
 						<CoverMedia
 							project={projects[preview.index]}
-							className="aspect-[4/3] w-[280px]"
+							className="mt-2 aspect-[4/3] w-full border border-line"
 						/>
-						<div className="mt-3 flex items-center justify-between eyebrow">
-							<span>{projects[preview.index].category}</span>
-							<span>
-								{projects[preview.index].index} / 0{projects.length}
-							</span>
+						<div className="flex items-center justify-between px-1 pt-2">
+							<span className="label">{projects[preview.index].nature}</span>
+							<span className="label">ÉCH. 1:2</span>
 						</div>
 					</div>
 				</div>

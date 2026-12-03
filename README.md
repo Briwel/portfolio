@@ -1,24 +1,38 @@
 # Portfolio — Briwel DODAHO
 
-Portfolio personnel de **Briwel DODAHO**, développeur full-stack. Refonte complète de l'expérience : une page unique éditoriale, rapide et accessible, pensée pour mettre en avant les projets plutôt que les effets.
+Portfolio personnel de **Briwel DODAHO**, développeur full-stack. Le site est traité comme un **plan de travail d'ingénieur** : quadrillage, cartouche d'identification, feuilles numérotées, nomenclature des livrables et annotations techniques.
+
+## Concept
+
+Chaque section est une planche du dossier :
+
+| Planche | Contenu |
+|---|---|
+| PLAN 01 — Intro | Couverture typographique, cartouche d'identité, bandeau de mentions |
+| PLAN 02 — Livrables | Nomenclature tabulaire des projets + dossier détaillé |
+| PLAN 03 — Profil | Portrait légendé, note d'intention, exigences, nomenclature technique |
+| PLAN 04 — Contact | Bon de demande (formulaire), email direct, index réseaux |
+
+Deux rendus d'affichage : **Papier** (fond clair, encre bleu nuit) et **Cyanotype** (tirage bleu, lignes blanches), mémorisés en `localStorage`.
 
 ## Stack
 
 - **React 18** + **Vite 5**
-- **Tailwind CSS 3** — design system à base de variables CSS (thème clair / sombre)
-- **Framer Motion** — transitions de la modale et du menu mobile
+- **Tailwind CSS 3** — tokens CSS (couleurs, quadrillage, typographies)
+- **Archivo Black / Archivo / Space Mono** — typographie industrielle
+- **Framer Motion** — transitions du sommaire et des dossiers projet
 - **React Router** — routes `/` et redirection des anciennes URL `/project/:slug`
 - **React Helmet Async** — métadonnées et SEO
 - **Lucide** — icônes
 
 ## Fonctionnalités
 
-- Hero typographique, bandeau de technologies et sommaire de projets avec aperçu au survol.
-- Étude de cas par projet dans une **modale accessible** : focus piégé, fermeture par `Échap`, retour du focus, scroll verrouillé, URL partageable (`/?projet=slug`).
-- Thème clair / sombre mémorisé (localStorage) et sans flash au chargement.
-- Formulaire de contact (FormSubmit) avec validation native, états d'envoi et repli par e-mail.
-- Animations d'apparition au scroll désactivées si `prefers-reduced-motion`.
-- Responsive mobile / tablette / desktop, cibles tactiles et contrastes vérifiés.
+- Navigation par sommaire (01–04) avec section active et barre de progression.
+- Dossiers projet en modale accessible : focus piégé, `Échap`, retour du focus, scroll verrouillé, URL partageable (`/?projet=slug`).
+- Aperçu flottant « DÉTAIL A » au survol des livrables (desktop).
+- Formulaire de contact FormSubmit avec états d'envoi / succès / erreur et repli e-mail.
+- Responsive 390 px → 1440 px+, contrastes vérifiés, `prefers-reduced-motion` respecté.
+- Grille de fond, repères d'angle et cotes décoratives générés en CSS.
 
 ## Scripts
 
@@ -34,19 +48,19 @@ npm run lint       # ESLint
 
 ```
 src/
-├── components/     # Nav, Hero, Work, ProjectModal, About, Contact, Footer…
+├── components/     # TitleBlock, Hero, Work, ProjectSheet, About, Contact, Footer…
 ├── data/           # contenu du site (profil, projets, stack)
-├── hooks/          # useTheme
+├── hooks/          # useMode (papier / cyanotype)
 ├── Pages/          # Home, NotFound
 ├── App.jsx         # routes
-└── index.css       # tokens de design, utilitaires, animations
+└── index.css       # tokens, quadrillage, utilitaires, animations
 ```
 
-Le contenu est centralisé dans `src/data/content.js` : modifier un projet ou une information du profil ne demande aucune retouche des composants.
+Le contenu est centralisé dans `src/data/content.js` : ajouter ou modifier un livrable ne demande aucune retouche des composants.
 
 ## Déploiement
 
-Le projet est prévu pour Vercel (`vercel.json` avec réécriture SPA). Le build est statique :
+Prévu pour Vercel (`vercel.json` avec réécriture SPA). Build statique :
 
 ```bash
 npm run build
