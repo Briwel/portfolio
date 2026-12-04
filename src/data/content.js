@@ -2,7 +2,7 @@ export const profile = {
 	name: "Briwel DODAHO",
 	firstName: "Briwel",
 	lastName: "DODAHO",
-	role: "Développeur full-stack",
+	role: "Développeur Full-Stack",
 	shortRole: "FULL-STACK",
 	tagline:
 		"Conception et développement d'applications web et mobiles — de l'idée au déploiement.",
@@ -11,7 +11,7 @@ export const profile = {
 		"Mon terrain : le web et le mobile, du modèle de données à la dernière interaction. J'aime les architectures simples, les interfaces lisibles et les produits qui tiennent dans la durée.",
 	email: "dodahobriwel@gmail.com",
 	location: "Bénin — GMT+1",
-	base: "BÉNIN / GMT+1",
+	base: "COTONOU / BÉNIN",
 	experienceSince: 2021,
 	cv: "/Briwel_DODAHO.pdf",
 	photo: "/Photo.jpg",
@@ -40,10 +40,10 @@ export const profile = {
 };
 
 export const navLinks = [
-	{ id: "intro", href: "#intro", label: "INTRO", number: "01" },
-	{ id: "livrables", href: "#livrables", label: "LIVRABLES", number: "02" },
-	{ id: "profil", href: "#profil", label: "PROFIL", number: "03" },
-	{ id: "contact", href: "#contact", label: "CONTACT", number: "04" },
+	{ id: "intro", href: "#intro", label: "Intro", number: "01" },
+	{ id: "livrables", href: "#livrables", label: "Livrables", number: "02" },
+	{ id: "profil", href: "#profil", label: "Profil", number: "03" },
+	{ id: "contact", href: "#contact", label: "Contact", number: "04" },
 ];
 
 /**
@@ -54,7 +54,8 @@ export const navLinks = [
  */
 export const projects = [
 	{
-		slug: "hangbe",
+		slug: "choeur-hangbe",
+		aliases: ["hangbe"],
 		index: "01",
 		title: "Chœur Hangbé",
 		subtitle: "Plateforme de partitions",
@@ -161,16 +162,20 @@ export const approach = [
 
 export const stack = [
 	{
-		group: "INTERFACES",
+		group: "FRONTEND",
 		items: ["React", "Vite", "TypeScript", "Tailwind CSS"],
+	},
+	{
+		group: "BACKEND",
+		items: ["NestJS", "Node.js", "Python"],
+	},
+	{
+		group: "BASE DE DONNÉES",
+		items: ["Prisma", "PostgreSQL", "Firebase"],
 	},
 	{
 		group: "MOBILE",
 		items: ["Flutter"],
-	},
-	{
-		group: "SERVEUR",
-		items: ["NestJS", "Node.js", "Prisma", "PostgreSQL", "Firebase", "Python"],
 	},
 	{
 		group: "OUTILS",

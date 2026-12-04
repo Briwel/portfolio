@@ -10,11 +10,14 @@ import About from "../components/About";
 import Contact from "../components/Contact";
 import Footer from "../components/Footer";
 import ProjectSheet from "../components/ProjectSheet";
+import GlobalMotion from "../components/GlobalMotion";
 
 export default function Home() {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const slug = searchParams.get("projet");
-	const activeProject = slug ? projects.find((item) => item.slug === slug) : null;
+	const activeProject = slug
+		? projects.find((item) => item.slug === slug || item.aliases?.includes(slug))
+		: null;
 
 	useEffect(() => {
 		if (slug && !activeProject) {
@@ -22,7 +25,12 @@ export default function Home() {
 		}
 	}, [slug, activeProject, setSearchParams]);
 
-	const openProject = (nextSlug) => setSearchParams({ projet: nextSlug });
+	const openProject = (nextSlug) => {
+		const project = projects.find(
+			(item) => item.slug === nextSlug || item.aliases?.includes(nextSlug),
+		);
+		setSearchParams({ projet: project?.slug || nextSlug });
+	};
 	const closeProject = () => setSearchParams({}, { replace: true });
 
 	return (
@@ -39,6 +47,7 @@ export default function Home() {
 			</Helmet>
 
 			<TitleBlock />
+			<GlobalMotion />
 
 			<main id="contenu">
 				<Hero />

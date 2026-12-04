@@ -11,23 +11,22 @@
   <link
     rel="preload"
     as="style"
-    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
     onload="this.onload=null;this.rel='stylesheet'"
   />
   <noscript>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
     />
   </noscript>
 
-  <!-- Mode d'affichage : papier (défaut) / cyanotype -->
+  <!-- Mode d'affichage nocturne / clair mémorisé -->
   <script>
     (function () {
       try {
-        if (localStorage.getItem("bd-mode") === "cyanotype") {
-          document.documentElement.dataset.mode = "cyanotype";
-        }
+        const mode = localStorage.getItem("bd-mode");
+        if (mode === "light" || mode === "paper") document.documentElement.dataset.mode = "light";
       } catch (e) {}
     })();
   </script>
@@ -42,7 +41,7 @@
   <meta name="author" content="Briwel DODAHO" />
 
   <!-- Theme / PWA -->
-  <meta name="theme-color" content="#eef1f3" />
+  <meta name="theme-color" content="#0a0a0b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />

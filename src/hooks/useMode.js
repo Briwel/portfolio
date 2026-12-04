@@ -3,26 +3,24 @@ import { useCallback, useEffect, useState } from "react";
 const STORAGE_KEY = "bd-mode";
 
 function getInitialMode() {
-	if (typeof window === "undefined") return "paper";
+	if (typeof window === "undefined") return "dark";
 	try {
 		const saved = window.localStorage.getItem(STORAGE_KEY);
-		if (saved === "cyanotype" || saved === "paper") return saved;
+		if (saved === "light" || saved === "paper") return "light";
+		if (saved === "dark" || saved === "cyanotype") return "dark";
 	} catch {
 		/* stockage indisponible */
 	}
-	return "paper";
+	return "dark";
 }
 
-/**
- * Deux rendus : "paper" (plan sur papier) et "cyanotype" (tirage bleu).
- */
 export default function useMode() {
 	const [mode, setMode] = useState(getInitialMode);
 
 	useEffect(() => {
 		const root = document.documentElement;
-		if (mode === "cyanotype") {
-			root.dataset.mode = "cyanotype";
+		if (mode === "light") {
+			root.dataset.mode = "light";
 		} else {
 			delete root.dataset.mode;
 		}
@@ -34,7 +32,7 @@ export default function useMode() {
 	}, [mode]);
 
 	const toggle = useCallback(() => {
-		setMode((current) => (current === "cyanotype" ? "paper" : "cyanotype"));
+		setMode((current) => (current === "dark" ? "light" : "dark"));
 	}, []);
 
 	return { mode, setMode, toggle };

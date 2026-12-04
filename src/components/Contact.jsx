@@ -1,9 +1,22 @@
 import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { profile } from "../data/content";
 import Crosshair from "./Crosshair";
 import Reveal from "./Reveal";
 
 const EMPTY_FORM = { name: "", email: "", message: "" };
+
+function InteractiveWords({ text }) {
+	return text.split("").map((letter, index) =>
+		letter === " " ? (
+			" "
+		) : (
+			<span className="contact-letter" key={`${letter}-${index}`}>
+				{letter}
+			</span>
+		),
+	);
+}
 
 export default function Contact() {
 	const [form, setForm] = useState(EMPTY_FORM);
@@ -41,28 +54,32 @@ export default function Contact() {
 	};
 
 	return (
-		<section id="contact" className="border-t border-line py-14 sm:py-20">
+		<section id="contact" className="border-t border-line py-20 sm:py-28">
 			<div className="wrap">
-				<div className="border-t-2 border-ink pt-3">
+				<div className="border-t border-line pt-4">
 					<div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
 						<div className="flex items-baseline gap-3 sm:gap-5">
-							<span className="label-strong">PLAN 04</span>
-							<h2 className="t-title">CONTACT</h2>
+							<span className="label-strong">04 / GÉNÉRIQUE DE FIN</span>
+							<h2 className="t-title">CONTACT<span className="text-accent">.</span></h2>
 						</div>
 						<span className="label pb-1">
 							BON DE DEMANDE — FORMULAIRE 04-A
 						</span>
 					</div>
-					<div className="ticks mt-3" aria-hidden="true" />
 				</div>
 
 				<div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-10">
 					<div className="lg:col-span-5">
 						<Reveal>
-							<h2 className="t-title">
-								OUVRONS
-								<br />
-								LE DOSSIER<span className="text-accent">.</span>
+							<h2
+								className="t-title text-[clamp(3.2rem,9vw,8rem)]"
+								aria-label="Ouvrons le dossier"
+							>
+								<span className="block"><InteractiveWords text="OUVRONS" /></span>
+								<span className="block">
+									<InteractiveWords text="LE DOSSIER" />
+									<span className="contact-letter text-accent">.</span>
+								</span>
 							</h2>
 							<p className="mt-4 max-w-sm text-base leading-relaxed text-ink-2">
 								Décrivez votre besoin en quelques lignes : je reviens vers vous
@@ -71,39 +88,27 @@ export default function Contact() {
 						</Reveal>
 
 						<Reveal delay={80} className="mt-8 border-t border-line pt-4">
-							<p className="label">EMAIL DIRECT</p>
-							<a
-								href={`mailto:${profile.email}`}
-								className="mt-2 block break-all font-mono text-base tracking-[0.04em] underline decoration-line underline-offset-4 transition-colors hover:text-accent sm:text-lg"
-							>
-								{profile.email}
-							</a>
-						</Reveal>
-
-						<Reveal delay={140} className="mt-8 border-t border-line pt-4">
-							<p className="label">RÉSEAUX / INDEX</p>
-							<ul className="mt-2">
-								{profile.socials.slice(0, 2).map((social, index) => (
-									<li key={social.label} className="border-b border-line">
-										<a
-											href={social.url}
-											target="_blank"
-											rel="noopener noreferrer"
-											className="group flex items-baseline justify-between gap-4 py-3"
-										>
-											<span className="flex items-baseline gap-3">
-												<span className="label">
-													{String(index + 1).padStart(2, "0")}
-												</span>
-												<span className="font-display text-lg uppercase leading-none transition-colors group-hover:text-accent">
-													{social.label}
-												</span>
-											</span>
+							<p className="label">LIENS DIRECTS</p>
+							<div className="mt-3 flex flex-col border-t border-line">
+								{profile.socials.map((social, index) => (
+									<a
+										key={social.label}
+										href={social.url}
+										target={social.url.startsWith("mailto:") ? undefined : "_blank"}
+										rel={social.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+										className="group flex min-h-14 items-center justify-between gap-4 border-b border-line py-3"
+									>
+										<span className="flex items-center gap-4">
+											<span className="font-mono text-[10px] text-accent">{String(index + 1).padStart(2, "0")}</span>
+											<span className="font-display text-xl uppercase transition-colors group-hover:text-accent">{social.label}</span>
+										</span>
+										<span className="flex items-center gap-2 text-right">
 											<span className="label">{social.handle}</span>
-										</a>
-									</li>
+											<ArrowUpRight size={15} />
+										</span>
+									</a>
 								))}
-							</ul>
+							</div>
 						</Reveal>
 
 						<Reveal delay={200} className="mt-8 flex items-start gap-3">
@@ -118,7 +123,7 @@ export default function Contact() {
 						<Reveal delay={60}>
 							<form
 								onSubmit={handleSubmit}
-								className="border border-line bg-sheet"
+								className="border-y border-line bg-transparent"
 							>
 								<div className="flex items-center justify-between border-b border-line px-4 py-2">
 									<span className="label-strong">BON DE DEMANDE</span>
@@ -126,7 +131,7 @@ export default function Contact() {
 								</div>
 
 								<div className="grid sm:grid-cols-2">
-									<div className="border-b border-line p-4 sm:border-r">
+									<div 									className="border-b border-line p-4 sm:border-r">
 										<label htmlFor="name" className="label">
 											ÉMETTEUR / NOM
 										</label>

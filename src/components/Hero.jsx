@@ -1,146 +1,192 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { profile } from "../data/content";
-import Crosshair from "./Crosshair";
 import Ticker from "./Ticker";
 
+const disciplines = ["FRONTEND", "BACKEND", "BASE DE DONNÉES", "MOBILE"];
+
+function MagneticLink({ href, children, className = "", download = false }) {
+	const ref = useRef(null);
+
+	const move = (event) => {
+		if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+		const bounds = ref.current?.getBoundingClientRect();
+		if (!bounds) return;
+		const x = (event.clientX - bounds.left - bounds.width / 2) * 0.1;
+		const y = (event.clientY - bounds.top - bounds.height / 2) * 0.1;
+		ref.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+	};
+
+	const reset = () => {
+		if (ref.current) ref.current.style.transform = "";
+	};
+
+	return (
+		<a
+			ref={ref}
+			href={href}
+			download={download}
+			onPointerMove={move}
+			onPointerLeave={reset}
+			className={className}
+		>
+			{children}
+		</a>
+	);
+}
+
 export default function Hero() {
-	const fields = [
-		{ key: "NOM", value: profile.name },
-		{ key: "RÔLE", value: profile.shortRole },
-		{ key: "BASE", value: profile.base },
-		{ key: "DEPUIS", value: String(profile.experienceSince) },
-		{ key: "LIVRABLES", value: "04 EN LIGNE" },
-		{ key: "CONTACT", value: profile.email, href: `mailto:${profile.email}` },
-	];
+	const [disciplineIndex, setDisciplineIndex] = useState(0);
+	const [tiltEnabled, setTiltEnabled] = useState(false);
+	const [tiltMessage, setTiltMessage] = useState("");
+	const heroRef = useRef(null);
+	const tiltListener = useRef(null);
+
+	useEffect(() => {
+		const interval = window.setInterval(() => {
+			setDisciplineIndex((index) => (index + 1) % disciplines.length);
+		}, 2200);
+		return () => {
+			window.clearInterval(interval);
+			if (tiltListener.current) {
+				window.removeEventListener("deviceorientation", tiltListener.current);
+			}
+		};
+	}, []);
+
+	const requestTilt = async () => {
+		const orientation = window.DeviceOrientationEvent;
+		if (!orientation) {
+			setTiltMessage("GLISSEZ SUR LE NOM POUR LE FAIRE RÉAGIR");
+			return;
+		}
+		if (typeof orientation.requestPermission === "function") {
+			try {
+				const permission = await orientation.requestPermission();
+				if (permission !== "granted") {
+					setTiltMessage("CAPTEUR REFUSÉ — LE GESTE TACTILE RESTE ACTIF");
+					return;
+				}
+			} catch {
+				setTiltMessage("CAPTEUR INDISPONIBLE — LE GESTE TACTILE RESTE ACTIF");
+				return;
+			}
+		}
+		const onOrientation = (event) => {
+			const x = Math.max(-6, Math.min(6, (event.gamma || 0) / 8));
+			const y = Math.max(-4, Math.min(4, (event.beta || 0) / 12));
+			heroRef.current?.style.setProperty("--tilt-x", `${x}px`);
+			heroRef.current?.style.setProperty("--tilt-y", `${y}px`);
+		};
+		if (tiltListener.current) {
+			window.removeEventListener("deviceorientation", tiltListener.current);
+		}
+		tiltListener.current = onOrientation;
+		window.addEventListener("deviceorientation", onOrientation);
+		setTiltEnabled(true);
+		setTiltMessage("INCLINEZ VOTRE TÉLÉPHONE");
+	};
+
+	const moveLetters = (event) => {
+		const scale = event.pointerType === "touch" ? 5 : 9;
+		event.currentTarget.querySelectorAll(".letter-mask").forEach((letter) => {
+			const bounds = letter.getBoundingClientRect();
+			const dx = event.clientX - (bounds.left + bounds.width / 2);
+			const dy = event.clientY - (bounds.top + bounds.height / 2);
+			const distance = Math.hypot(dx, dy);
+			const force = Math.max(0, 1 - distance / 140) * scale;
+			letter.style.transform = `translate3d(${-dx * force / 100}px, ${-dy * force / 100}px, 0)`;
+		});
+	};
+
+	const resetLetters = (event) => {
+		event.currentTarget.querySelectorAll(".letter-mask").forEach((letter) => {
+			letter.style.transform = "";
+		});
+	};
+
+	const renderName = (name) =>
+		name.split("").map((letter, index) => (
+			<span className="letter-mask" key={`${name}-${index}`} aria-hidden="true">
+				<span className="hero-letter" style={{ "--letter-index": index }}>
+					{letter === " " ? "\u00a0" : letter}
+				</span>
+			</span>
+		));
 
 	return (
 		<section
 			id="intro"
-			className="relative flex min-h-[100svh] flex-col justify-between pt-16"
+			ref={heroRef}
+			className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-20"
 		>
-			<div className="wrap">
-				<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line py-2.5">
-					<span className="label">PORTFOLIO / PLAN DE TRAVAIL</span>
-					<span className="label hidden md:block">ÉCHELLE 1:1 · UNITÉS: PX</span>
-					<span className="label">{profile.planNumber}</span>
-					<span className="label hidden sm:block">{profile.revision}</span>
+			<div className="wrap flex flex-1 flex-col justify-between">
+				<div className="flex items-center justify-between border-b border-line py-3">
+					<span className="label">PORTFOLIO INDÉPENDANT / COTONOU</span>
+					<span className="label">BD — SÉLECTION 2026</span>
 				</div>
 
-				<div className="grid border-b border-line lg:grid-cols-12">
-					<div className="relative py-10 lg:col-span-8 lg:border-r lg:border-line lg:py-16 lg:pr-10">
-						<div
-							className="rise flex items-center gap-3"
-							style={{ "--delay": "80ms" }}
+				<div className="py-12 sm:py-16 lg:py-20">
+					<p className="mb-5 flex items-center gap-3 label-strong">
+						<span className="inline-block h-2 w-2 animate-pulse bg-accent" />
+						DÉVELOPPEUR FULL-STACK — FRONTEND / BACKEND / DATA / MOBILE
+					</p>
+
+					<h1
+						className="t-hero"
+						onPointerMove={moveLetters}
+						onPointerLeave={resetLetters}
+						style={{
+							transform: "translate3d(var(--tilt-x, 0px), var(--tilt-y, 0px), 0)",
+							transition: "transform 300ms cubic-bezier(.2,.8,.2,1)",
+						}}
+					>
+						<span className="block whitespace-nowrap" aria-label="Briwel">
+							{renderName("BRIWEL")}
+						</span>
+						<span
+							className="block whitespace-nowrap text-accent"
+							aria-label="Dodaho"
 						>
-							<Crosshair className="h-4 w-4 text-accent" />
-							<span className="label-strong">
-								DÉVELOPPEUR FULL-STACK — BÉNIN
-							</span>
+							{renderName("DODAHO")}
+						</span>
+					</h1>
+
+					<div className="mt-8 flex flex-wrap items-end justify-between gap-6">
+						<div aria-label="Frontend, backend, base de données et mobile">
+							<p className="label">CONCEPTION À DÉPLOIEMENT</p>
+							<p
+								key={disciplines[disciplineIndex]}
+								className="mt-2 font-mono text-lg uppercase tracking-[0.12em] text-ink sm:text-2xl"
+							>
+								{disciplines[disciplineIndex]}
+							</p>
 						</div>
-
-						<h1 className="t-hero mt-6">
-							<span
-								className="rise block"
-								style={{ "--delay": "140ms" }}
-							>
-								BRIWEL
-							</span>
-							<span
-								className="rise block outline"
-								style={{ "--delay": "220ms" }}
-							>
-								DODAHO
-							</span>
-						</h1>
-
-						<p
-							className="rise mt-6 max-w-xl text-base leading-relaxed text-ink-2 sm:text-lg"
-							style={{ "--delay": "320ms" }}
-						>
+						<p className="max-w-md text-sm leading-relaxed text-ink-2 sm:text-base">
 							{profile.tagline}
 						</p>
-
-						<div className="ticks mt-8" aria-hidden="true" />
 					</div>
-
-					<aside className="relative pb-8 pt-8 lg:col-span-4 lg:pl-8 lg:pt-16">
-						<div className="relative border border-line bg-sheet">
-							<div className="hatch h-2 w-full border-b border-line" aria-hidden="true" />
-							<div className="flex items-center justify-between border-b border-line px-4 py-2">
-								<span className="label-strong">CARTOUCHE</span>
-								<span className="label">ID. 01</span>
-							</div>
-
-							<dl className="divide-y divide-line px-4">
-								{fields.map((field) => (
-									<div
-										key={field.key}
-										className="flex items-baseline justify-between gap-4 py-2.5"
-									>
-										<dt className="label">{field.key}</dt>
-										<dd className="dim break-all text-right">
-											{field.href ? (
-												<a
-													href={field.href}
-													className="underline decoration-line-soft underline-offset-[3px] transition-colors hover:text-accent"
-												>
-													{field.value}
-												</a>
-											) : (
-												field.value
-											)}
-										</dd>
-									</div>
-								))}
-							</dl>
-
-							<div className="flex items-center justify-between border-t border-line px-4 py-3">
-								<span className="label">PORTRAIT — FIG. 02</span>
-								<span className="label">FEUILLE 03</span>
-							</div>
-						</div>
-
-						<div className="mt-4 flex flex-wrap gap-2">
-							<a href="#livrables" className="btn-primary">
-								OUVRIR LES LIVRABLES
-							</a>
-							<a href={profile.cv} download className="btn">
-								TÉLÉCHARGER LE CV
-							</a>
-						</div>
-
-						<div className="mt-6 flex items-center justify-between">
-							<div className="stamp">BON POUR EXÉCUTION</div>
-							<Crosshair className="h-5 w-5 text-muted" />
-						</div>
-					</aside>
 				</div>
 
-				<div className="hidden items-center gap-3 py-6 md:flex" aria-hidden="true">
-					<span className="label">0</span>
-					<span className="relative h-px flex-1 bg-line">
-						<span className="absolute -top-[3px] left-0 h-[7px] w-px bg-line" />
-						<span className="absolute -top-[3px] right-0 h-[7px] w-px bg-line" />
-						<span className="label absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-bg px-3">
-							CADRE DE COUVERTURE — ÉCHELLE 1:1 / UNITÉS: PX
-						</span>
-					</span>
-					<span className="label">1440</span>
-				</div>
-
-				<div className="flex flex-wrap items-center justify-between gap-3 py-3">
-					<span className="label">FIG. 01 — COUVERTURE / ÉDITION 2026</span>
-					<a
-						href="#livrables"
-						className="group inline-flex items-center gap-2 label-strong"
+				<div className="flex flex-wrap items-center gap-3 border-t border-line py-5">
+					<MagneticLink href="#livrables" className="btn-primary">
+						VOIR LES LIVRABLES <ArrowDown className="h-4 w-4" />
+					</MagneticLink>
+					<MagneticLink href={profile.cv} download className="btn">
+						TÉLÉCHARGER LE CV <ArrowUpRight className="h-4 w-4" />
+					</MagneticLink>
+					<button
+						type="button"
+						onClick={requestTilt}
+						className="ml-auto min-h-11 border-b border-line px-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent lg:hidden"
 					>
-						DÉFILER — PLAN 02
-						<span className="inline-grid h-5 w-5 place-items-center border border-line transition-colors duration-200 group-hover:border-accent group-hover:text-accent">
-							+
-						</span>
-					</a>
+						{tiltEnabled ? "INCLINAISON ACTIVE" : "ACTIVER L'INCLINAISON"}
+					</button>
 				</div>
+				{tiltMessage && (
+					<p className="pb-2 text-right label" aria-live="polite">{tiltMessage}</p>
+				)}
 			</div>
-
 			<Ticker />
 		</section>
 	);

@@ -17,9 +17,9 @@ export default {
 				stamp: "var(--stamp)",
 			},
 			fontFamily: {
-				sans: ["Archivo", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-				display: ['"Archivo Black"', "Archivo", "Arial Black", "sans-serif"],
-				mono: ['"Space Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
+				sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+				display: ["Anton", "Impact", "sans-serif"],
+				mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
 			},
 			maxWidth: {
 				shell: "90rem",

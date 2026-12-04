@@ -193,10 +193,12 @@ export default function ProjectSheet({ project, onClose, onNext }) {
 					</div>
 
 					<div className="border-t border-line px-4 py-6 sm:px-6 lg:col-span-5 lg:border-t-0 lg:border-line">
-						<CoverMedia
-							project={project}
+						<motion.div
+							layoutId={`project-visual-${project.slug}`}
 							className="hidden aspect-[4/3] w-full border border-line lg:block"
-						/>
+						>
+							<CoverMedia project={project} className="h-full w-full" />
+						</motion.div>
 
 						<dl className="mt-4 border-t border-line">
 							{specs.map((spec) => (

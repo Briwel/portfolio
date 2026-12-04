@@ -1,28 +1,89 @@
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { approach, profile, stack, stats } from "../data/content";
 import CornerMarks from "./CornerMarks";
 import CountUp from "./CountUp";
 import Crosshair from "./Crosshair";
 import Reveal from "./Reveal";
 
-export default function About() {
+gsap.registerPlugin(ScrollTrigger);
+
+function LitParagraph({ text }) {
 	return (
-		<section id="profil" className="border-t border-line py-14 sm:py-20">
+		<p className="profile-copy">
+			{text.split(/(\s+)/).map((part, index) =>
+				/\s+/.test(part) ? (
+					part
+				) : (
+					<span className="profile-word" key={`${part}-${index}`}>{part}</span>
+				),
+			)}
+		</p>
+	);
+}
+
+export default function About() {
+	const profileRef = useRef(null);
+
+	useEffect(() => {
+		const root = profileRef.current;
+		if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const ctx = gsap.context(() => {
+			gsap.utils.toArray(".profile-copy", root).forEach((paragraph) => {
+				gsap.fromTo(
+					paragraph.querySelectorAll(".profile-word"),
+					{ color: getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() },
+					{
+						color: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(),
+						stagger: 0.035,
+						ease: "none",
+						scrollTrigger: {
+							trigger: paragraph,
+							start: "top 82%",
+							end: "bottom 42%",
+							scrub: 0.6,
+						},
+					},
+				);
+			});
+			const portrait = root.querySelector(".profile-photo");
+			if (portrait) {
+				gsap.fromTo(
+					portrait,
+					{ clipPath: "inset(12% 12% 12% 12%)" },
+					{
+						clipPath: "inset(0% 0% 0% 0%)",
+						scrollTrigger: {
+							trigger: portrait,
+							start: "top 85%",
+							end: "bottom 45%",
+							scrub: 0.7,
+						},
+					},
+				);
+			}
+		}, root);
+		return () => ctx.revert();
+	}, []);
+
+	return (
+		<section id="profil" ref={profileRef} className="border-t border-line py-20 sm:py-28">
 			<div className="wrap">
-				<div className="border-t-2 border-ink pt-3">
+				<div className="border-t border-line pt-4">
 					<div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
 						<div className="flex items-baseline gap-3 sm:gap-5">
-							<span className="label-strong">PLAN 03</span>
+							<span className="label-strong">03 / HORS-CHAMP</span>
 							<h2 className="t-title">PROFIL</h2>
 						</div>
 						<span className="label pb-1">
 							FIG. 02 — NOTE D'INTENTION / ÉCHELLE 1:1
 						</span>
 					</div>
-					<div className="ticks mt-3" aria-hidden="true" />
 				</div>
 
 				<div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-10">
-					<div className="lg:col-span-5">
+					<div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
 						<Reveal>
 							<figure className="relative border border-line bg-sheet p-3">
 								<CornerMarks />
@@ -32,7 +93,7 @@ export default function About() {
 										alt={`Portrait de ${profile.name}`}
 										loading="lazy"
 										decoding="async"
-										className="aspect-[4/5] w-full object-cover object-[50%_18%] grayscale contrast-[1.15]"
+										className="profile-photo aspect-[4/5] w-full object-cover object-[50%_18%] grayscale contrast-[1.15]"
 									/>
 									<Crosshair className="absolute right-2 top-2 h-5 w-5 text-white" />
 									<span className="absolute bottom-2 left-2 font-mono text-[9px] uppercase tracking-[0.16em] text-white">
@@ -90,8 +151,8 @@ export default function About() {
 							delay={60}
 							className="mt-5 space-y-4 text-base leading-relaxed text-ink-2"
 						>
-							<p>{profile.bio}</p>
-							<p>{profile.intro}</p>
+							<LitParagraph text={profile.bio} />
+							<LitParagraph text={profile.intro} />
 						</Reveal>
 
 						<Reveal delay={120} className="mt-8 border-t border-line pt-4">
@@ -118,7 +179,7 @@ export default function About() {
 
 						<Reveal delay={180} className="mt-8 border-t border-line pt-4">
 							<p className="label">NOMENCLATURE TECHNIQUE</p>
-							<div className="mt-3 grid gap-px bg-line sm:grid-cols-2 xl:grid-cols-4">
+							<div className="mt-3 grid gap-px bg-line sm:grid-cols-2 xl:grid-cols-5">
 								{stack.map((group) => (
 									<div key={group.group} className="bg-sheet p-4">
 										<p className="label-strong">{group.group}</p>
