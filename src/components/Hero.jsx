@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { profile } from "../data/content";
 import usePhysicsStickers from "./PhysicsStickers";
@@ -58,14 +58,6 @@ export default function Hero() {
 			<div className="hero-doodle hero-spark" aria-hidden="true">✦</div>
 			<div className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-8 lg:grid-cols-12">
 				<div className="lg:col-span-7">
-					<motion.p
-						className="mb-5 inline-flex items-center gap-2 rounded-full border-[3px] border-[#111] bg-white px-4 py-2 text-sm font-bold shadow-pop-sm"
-						initial={{ rotate: -3, scale: 0.8, opacity: 0 }}
-						animate={{ rotate: 2, scale: 1, opacity: 1 }}
-						transition={{ type: "spring", stiffness: 220, damping: 12, delay: 0.12 }}
-					>
-						<Sparkles size={17} /> Cotonou, Bénin
-					</motion.p>
 					<h1 className="play-title max-w-4xl text-[clamp(3.2rem,10vw,8.5rem)] leading-[0.91] tracking-[-0.065em]">
 						Salut, moi c&apos;est <span className="relative inline-block text-pop-blue">Briwel<span className="wave-underline" aria-hidden="true" /></span> <span aria-hidden="true">👋</span>
 					</h1>
@@ -86,11 +78,7 @@ export default function Hero() {
 				</div>
 
 				<div className="relative lg:col-span-5">
-					<div className="sticker-instructions relative z-10 rotate-[-3deg]">
-						<span className="sticker-arrow" aria-hidden="true">↘</span>
-						Attrape, lance, secoue !
-					</div>
-					<div ref={stageRef} className="physics-stage relative mt-3 h-[250px] touch-none sm:h-[310px] lg:h-[420px]">
+					<div ref={stageRef} className="physics-stage relative h-[250px] touch-none sm:h-[310px] lg:h-[420px]">
 						<canvas
 							ref={canvasRef}
 							className="absolute inset-0 h-full w-full"

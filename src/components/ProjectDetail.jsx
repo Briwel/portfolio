@@ -17,6 +17,7 @@ export default function ProjectDetail({ project, origin, onClose, onNext }) {
 	useEffect(() => {
 		const previousFocus = document.activeElement;
 		document.body.classList.add("dialog-open");
+		window.dispatchEvent(new Event("bd:modal-open"));
 		const timer = window.setTimeout(() => panelRef.current?.focus(), 100);
 		const onKeyDown = (event) => {
 			if (event.key === "Escape") {
@@ -41,6 +42,7 @@ export default function ProjectDetail({ project, origin, onClose, onNext }) {
 			window.clearTimeout(timer);
 			window.removeEventListener("keydown", onKeyDown);
 			document.body.classList.remove("dialog-open");
+			window.dispatchEvent(new Event("bd:modal-close"));
 			previousFocus?.focus?.();
 		};
 	}, [onClose]);

@@ -50,10 +50,16 @@ export default function GlobalMotion() {
 			lenis.raf(time);
 			frame = requestAnimationFrame(raf);
 		};
+		const stopScroll = () => lenis.stop();
+		const resumeScroll = () => lenis.start();
 		frame = requestAnimationFrame(raf);
+		window.addEventListener("bd:modal-open", stopScroll);
+		window.addEventListener("bd:modal-close", resumeScroll);
 
 		return () => {
 			cancelAnimationFrame(frame);
+			window.removeEventListener("bd:modal-open", stopScroll);
+			window.removeEventListener("bd:modal-close", resumeScroll);
 			lenis.destroy();
 		};
 	}, []);
