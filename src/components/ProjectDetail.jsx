@@ -52,6 +52,7 @@ export default function ProjectDetail({ project, origin, onClose, onNext }) {
 	return (
 		<motion.div
 			className="project-detail-backdrop"
+			data-lenis-prevent
 			initial={{ clipPath: `circle(0% at ${center.x}px ${center.y}px)` }}
 			animate={{ clipPath: circle }}
 			exit={{ clipPath: `circle(0% at ${center.x}px ${center.y}px)` }}
