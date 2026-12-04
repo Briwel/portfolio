@@ -1,122 +1,57 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Lenis from "lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import gsap from "gsap";
 
-gsap.registerPlugin(ScrollTrigger);
+const SECTION_COLORS = {
+	accueil: "#FFD60A",
+	projets: "#2342FF",
+	moi: "#FF5C8A",
+	"parlons-en": "#00D18F",
+};
 
 function Preloader({ onComplete }) {
-	const [progress, setProgress] = useState(0);
-
 	useEffect(() => {
-		const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-			? 160
-			: 1650;
-		const start = performance.now();
-		let frame;
-		const update = (now) => {
-			const next = Math.min(100, Math.round(((now - start) / duration) * 100));
-			setProgress(next);
-			if (next >= 100) {
-				window.setTimeout(onComplete, 120);
-				return;
-			}
-			frame = requestAnimationFrame(update);
-		};
-		frame = requestAnimationFrame(update);
-		return () => cancelAnimationFrame(frame);
+		const timer = window.setTimeout(() => {
+			window.dispatchEvent(new Event("bd:launch"));
+			onComplete();
+		}, 850);
+		return () => window.clearTimeout(timer);
 	}, [onComplete]);
 
 	return (
 		<motion.div
-			className="screen-curtain"
-			initial={{ yPercent: 0 }}
-			exit={{ yPercent: -100 }}
-			transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-			aria-hidden="true"
+			className="play-preloader"
+			exit={{ opacity: 0, scale: 1.03, transition: { duration: 0.4 } }}
+			aria-label="Chargement"
 		>
-			<div className="w-full max-w-5xl px-6">
-				<p className="label-strong">SALLE DE PROJECTION / BD</p>
-				<p className="curtain-name mt-6" aria-label="Briwel Dodaho">
-					{"BRIWEL".split("").map((letter, index) => (
-						<span className="curtain-letter" style={{ "--letter-index": index }} key={`b-${index}`}>
-							{letter}
-						</span>
-					))}
-					<br />
-					{"DODAHO".split("").map((letter, index) => (
-						<span className="curtain-letter" style={{ "--letter-index": index + 6 }} key={`d-${index}`}>
-							{letter}
-						</span>
-					))}
-				</p>
-				<div className="mt-8 h-px w-full bg-white/20">
-					<div className="h-px bg-accent transition-[width] duration-100" style={{ width: `${progress}%` }} />
-				</div>
-				<div className="mt-3 flex justify-between font-mono text-[10px] tracking-[0.16em] text-white/60">
-					<span>CHARGEMENT DES SÉQUENCES</span>
-					<span>{String(progress).padStart(3, "0")}%</span>
-				</div>
-			</div>
+			<motion.span
+				className="play-preloader__badge"
+				animate={{ y: [0, -18, 0], rotate: [0, -8, 8, 0] }}
+				transition={{ duration: 0.65, ease: "easeOut" }}
+			>
+				BD
+			</motion.span>
 		</motion.div>
 	);
 }
 
-function CustomCursor() {
-	const [visible, setVisible] = useState(false);
-
-	useEffect(() => {
-		if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-		setVisible(true);
-	}, []);
-
-	useEffect(() => {
-		if (!visible) return;
-		const cursor = document.querySelector(".custom-cursor");
-		if (!cursor) return;
-		const onMove = (event) => {
-			gsap.to(cursor, {
-				x: event.clientX,
-				y: event.clientY,
-				duration: 0.18,
-				ease: "power2.out",
-				overwrite: true,
-			});
-			const target = event.target.closest("a, button, [data-cursor]");
-			cursor.dataset.active = target ? "true" : "false";
-			cursor.dataset.kind =
-				target?.getAttribute("data-cursor") ||
-				(target?.tagName === "BUTTON" ? "button" : "link");
-		};
-		window.addEventListener("pointermove", onMove, { passive: true });
-		return () => window.removeEventListener("pointermove", onMove);
-	}, [visible]);
-
-	return visible ? <div className="custom-cursor" aria-hidden="true" /> : null;
-}
-
 export default function GlobalMotion() {
 	const [loading, setLoading] = useState(true);
+	const [confettiKey, setConfettiKey] = useState(0);
+	const cursorRef = useRef(null);
+	const activeSection = useRef("accueil");
 	const finishLoading = useCallback(() => setLoading(false), []);
 
 	useEffect(() => {
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		const lenis = new Lenis({
-			duration: 1.05,
-			smoothWheel: true,
-			syncTouch: true,
-			syncTouchLerp: 0.075,
-			touchMultiplier: 1.15,
-			anchors: { offset: -72 },
-		});
-		lenis.on("scroll", ScrollTrigger.update);
+		const lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: true });
 		let frame;
 		const raf = (time) => {
 			lenis.raf(time);
 			frame = requestAnimationFrame(raf);
 		};
 		frame = requestAnimationFrame(raf);
+
 		return () => {
 			cancelAnimationFrame(frame);
 			lenis.destroy();
@@ -124,32 +59,96 @@ export default function GlobalMotion() {
 	}, []);
 
 	useEffect(() => {
-		const code = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
-		let entered = [];
-		let timeout;
-		const onKeyDown = (event) => {
-			entered = [...entered, event.key].slice(-code.length);
-			if (entered.join(",") !== code.join(",")) return;
-			document.documentElement.classList.add("easter-egg");
-			window.clearTimeout(timeout);
-			timeout = window.setTimeout(() => {
-				document.documentElement.classList.remove("easter-egg");
-			}, 4500);
-			entered = [];
+		const root = document.documentElement;
+		const updateColor = () => {
+			const color = root.dataset.mode === "dark"
+				? "#0E1022"
+				: SECTION_COLORS[activeSection.current];
+			gsap.to(root, { "--playground-bg": color, duration: 0.55, ease: "power2.out", overwrite: "auto" });
 		};
-		window.addEventListener("keydown", onKeyDown);
+		const sections = Object.keys(SECTION_COLORS)
+			.map((id) => document.getElementById(id))
+			.filter(Boolean);
+		const observer = new IntersectionObserver(() => {
+			const center = window.innerHeight / 2;
+			const section = sections.find((item) => {
+				const bounds = item.getBoundingClientRect();
+				return bounds.top <= center && bounds.bottom >= center;
+			});
+			if (section && activeSection.current !== section.id) {
+				activeSection.current = section.id;
+				updateColor();
+			}
+		}, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
+		sections.forEach((section) => observer.observe(section));
+		const themeChange = () => updateColor();
+		window.addEventListener("bd:themechange", themeChange);
+		updateColor();
+
 		return () => {
-			window.removeEventListener("keydown", onKeyDown);
-			window.clearTimeout(timeout);
+			observer.disconnect();
+			window.removeEventListener("bd:themechange", themeChange);
+		};
+	}, []);
+
+	useEffect(() => {
+		const cursor = cursorRef.current;
+		const finePointer = window.matchMedia("(pointer: fine)");
+		if (!cursor || !finePointer.matches) return undefined;
+
+		const onMove = (event) => {
+			gsap.to(cursor, { x: event.clientX, y: event.clientY, duration: 0.18, ease: "power2.out" });
+		};
+		const onOver = (event) => {
+			const target = event.target.closest("[data-cursor]");
+			cursor.dataset.kind = target?.dataset.cursor || "";
+			cursor.textContent = target?.dataset.cursor === "project"
+				? "Swipe"
+				: target?.dataset.cursor === "link" ? "↗" : "";
+		};
+		window.addEventListener("pointermove", onMove);
+		document.addEventListener("pointerover", onOver);
+		return () => {
+			window.removeEventListener("pointermove", onMove);
+			document.removeEventListener("pointerover", onOver);
+		};
+	}, []);
+
+	useEffect(() => {
+		const haptic = (event) => {
+			if (event.target.closest("button, a, [data-haptic]")) {
+				window.navigator.vibrate?.(10);
+			}
+		};
+		const celebrate = () => setConfettiKey((key) => key + 1);
+		document.addEventListener("click", haptic);
+		window.addEventListener("bd:contact-success", celebrate);
+		return () => {
+			document.removeEventListener("click", haptic);
+			window.removeEventListener("bd:contact-success", celebrate);
 		};
 	}, []);
 
 	return (
 		<>
-			<CustomCursor />
-			<AnimatePresence>
-				{loading && <Preloader key="preloader" onComplete={finishLoading} />}
-			</AnimatePresence>
+			<AnimatePresence>{loading && <Preloader key="preloader" onComplete={finishLoading} />}</AnimatePresence>
+			<div className="custom-cursor" ref={cursorRef} aria-hidden="true" />
+			{confettiKey > 0 && (
+				<div className="confetti-burst" key={confettiKey} aria-hidden="true">
+					{Array.from({ length: 28 }, (_, index) => (
+						<span
+							key={index}
+							style={{
+								"--i": index,
+								"--delay": `${index * 8}ms`,
+								"--x": `${(index - 14) * 4.5}vw`,
+								"--y": `-${25 + (index % 5) * 7}vh`,
+								"--rotation": `${index * 45}deg`,
+							}}
+						/>
+					))}
+				</div>
+			)}
 		</>
 	);
 }

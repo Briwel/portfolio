@@ -40,10 +40,10 @@ export const profile = {
 };
 
 export const navLinks = [
-	{ id: "intro", href: "#intro", label: "Intro", number: "01" },
-	{ id: "livrables", href: "#livrables", label: "Livrables", number: "02" },
-	{ id: "profil", href: "#profil", label: "Profil", number: "03" },
-	{ id: "contact", href: "#contact", label: "Contact", number: "04" },
+	{ id: "accueil", href: "#accueil", label: "Accueil", icon: "home" },
+	{ id: "projets", href: "#projets", label: "Projets", icon: "projects" },
+	{ id: "moi", href: "#moi", label: "Moi", icon: "about" },
+	{ id: "parlons-en", href: "#parlons-en", label: "Parlons-en", icon: "contact" },
 ];
 
 /**
@@ -199,6 +199,6 @@ export const tickerItems = [
 
 export const stats = [
 	{ value: 5, suffix: "", label: "ANNÉES DE PRATIQUE" },
-	{ value: 4, suffix: "", label: "LIVRABLES EN LIGNE" },
+	{ value: 4, suffix: "", label: "PROJETS EN LIGNE" },
 	{ value: 11, suffix: "+", label: "TECHNOLOGIES" },
 ];

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 const STORAGE_KEY = "bd-mode";
 
 function getInitialMode() {
-	if (typeof window === "undefined") return "dark";
+	if (typeof window === "undefined") return "light";
 	try {
 		const saved = window.localStorage.getItem(STORAGE_KEY);
 		if (saved === "light" || saved === "paper") return "light";
@@ -11,7 +11,7 @@ function getInitialMode() {
 	} catch {
 		/* stockage indisponible */
 	}
-	return "dark";
+	return "light";
 }
 
 export default function useMode() {
@@ -19,16 +19,13 @@ export default function useMode() {
 
 	useEffect(() => {
 		const root = document.documentElement;
-		if (mode === "light") {
-			root.dataset.mode = "light";
-		} else {
-			delete root.dataset.mode;
-		}
+		root.dataset.mode = mode;
 		try {
 			window.localStorage.setItem(STORAGE_KEY, mode);
 		} catch {
 			/* stockage indisponible */
 		}
+		window.dispatchEvent(new Event("bd:themechange"));
 	}, [mode]);
 
 	const toggle = useCallback(() => {

@@ -1,36 +1,70 @@
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Check, Github, Linkedin, Mail, Send } from "lucide-react";
 import { profile } from "../data/content";
-import Crosshair from "./Crosshair";
-import Reveal from "./Reveal";
 
 const EMPTY_FORM = { name: "", email: "", message: "" };
+const questions = ["Comment tu t'appelles ?", "Ton e-mail ?", "Parle-moi de ton projet"];
 
-function InteractiveWords({ text }) {
-	return text.split("").map((letter, index) =>
-		letter === " " ? (
-			" "
-		) : (
-			<span className="contact-letter" key={`${letter}-${index}`}>
-				{letter}
-			</span>
-		),
-	);
+const socialIcons = {
+	github: Github,
+	linkedin: Linkedin,
+	mail: Mail,
+};
+
+function haptic() {
+	if ("vibrate" in navigator) navigator.vibrate(10);
 }
 
 export default function Contact() {
 	const [form, setForm] = useState(EMPTY_FORM);
+	const [step, setStep] = useState(0);
 	const [status, setStatus] = useState("idle");
+	const [error, setError] = useState("");
+	const [successName, setSuccessName] = useState("");
 
 	const handleChange = (event) => {
 		const { name, value } = event.target;
 		setForm((current) => ({ ...current, [name]: value }));
+		setError("");
+	};
+
+	const advance = () => {
+		const currentField = document.querySelector("[data-current-field='true']");
+		if (!currentField?.reportValidity()) return;
+		haptic();
+		setStep((current) => Math.min(current + 1, 2));
+	};
+
+	const handleEnter = (event) => {
+		if (event.key === "Enter" && step < 2) {
+			event.preventDefault();
+			advance();
+		}
 	};
 
 	const handleSubmit = async (event) => {
 		event.preventDefault();
-		setStatus("sending");
+		const emailCheck = document.createElement("input");
+		emailCheck.type = "email";
+		emailCheck.value = form.email;
 
+		if (!form.name.trim()) {
+			setStep(0);
+			setError("Dis-moi d'abord ton nom 🙂");
+			return;
+		}
+		if (!emailCheck.validity.valid) {
+			setStep(1);
+			setError("Vérifie le format de ton adresse e-mail.");
+			return;
+		}
+		if (!form.message.trim()) {
+			setError("Raconte-moi un peu ton projet.");
+			return;
+		}
+
+		setStatus("sending");
 		try {
 			const data = new FormData();
 			data.append("name", form.name);
@@ -47,174 +81,164 @@ export default function Contact() {
 			});
 
 			setStatus("success");
+			setSuccessName(form.name);
 			setForm(EMPTY_FORM);
+			setStep(0);
+			window.dispatchEvent(new Event("bd:contact-success"));
 		} catch {
 			setStatus("error");
 		}
 	};
 
+	const field = step === 0
+		? { name: "name", type: "text", autoComplete: "name", placeholder: "Ton prénom et ton nom" }
+		: step === 1
+			? { name: "email", type: "email", autoComplete: "email", placeholder: "toi@exemple.com" }
+			: { name: "message", type: "textarea", placeholder: "Quelques phrases suffisent…" };
+
 	return (
-		<section id="contact" className="border-t border-line py-20 sm:py-28">
-			<div className="wrap">
-				<div className="border-t border-line pt-4">
-					<div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-						<div className="flex items-baseline gap-3 sm:gap-5">
-							<span className="label-strong">04 / GÉNÉRIQUE DE FIN</span>
-							<h2 className="t-title">CONTACT<span className="text-accent">.</span></h2>
-						</div>
-						<span className="label pb-1">
-							BON DE DEMANDE — FORMULAIRE 04-A
-						</span>
-					</div>
-				</div>
-
-				<div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-10">
+		<section
+			id="parlons-en"
+			className="pop-section section-contact px-5 py-20 sm:px-8 sm:py-28"
+			data-pop-color="#00D18F"
+		>
+			<div className="mx-auto max-w-[1440px]">
+				<div className="grid gap-12 lg:grid-cols-12 lg:items-start">
 					<div className="lg:col-span-5">
-						<Reveal>
-							<h2
-								className="t-title text-[clamp(3.2rem,9vw,8rem)]"
-								aria-label="Ouvrons le dossier"
-							>
-								<span className="block"><InteractiveWords text="OUVRONS" /></span>
-								<span className="block">
-									<InteractiveWords text="LE DOSSIER" />
-									<span className="contact-letter text-accent">.</span>
-								</span>
-							</h2>
-							<p className="mt-4 max-w-sm text-base leading-relaxed text-ink-2">
-								Décrivez votre besoin en quelques lignes : je reviens vers vous
-								avec une approche claire.
-							</p>
-						</Reveal>
-
-						<Reveal delay={80} className="mt-8 border-t border-line pt-4">
-							<p className="label">LIENS DIRECTS</p>
-							<div className="mt-3 flex flex-col border-t border-line">
-								{profile.socials.map((social, index) => (
-									<a
+						<p className="mb-4 inline-flex items-center gap-2 rounded-full border-[3px] border-[#111] bg-white px-4 py-2 font-bold shadow-pop-sm">
+							Parlons de ton idée <span aria-hidden="true">💬</span>
+						</p>
+						<h2 className="play-title text-[clamp(3.2rem,9vw,8rem)] leading-[0.88] tracking-[-0.06em]">
+							On travaille ensemble ? <span className="inline-block">🤝</span>
+						</h2>
+						<p className="mt-5 max-w-lg text-lg font-semibold leading-relaxed">
+							Un projet web, mobile ou une idée à clarifier ? Écris-moi, on en parle.
+						</p>
+						<div className="mt-8 flex flex-wrap gap-3">
+							{profile.socials.map((social) => {
+								const Icon = socialIcons[social.icon] || ArrowUpRight;
+								return (
+									<motion.a
 										key={social.label}
 										href={social.url}
 										target={social.url.startsWith("mailto:") ? undefined : "_blank"}
 										rel={social.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-										className="group flex min-h-14 items-center justify-between gap-4 border-b border-line py-3"
+										className="social-pill"
+										whileTap={{ scale: 0.9, y: 3 }}
+										onClick={haptic}
+										data-cursor="link"
 									>
-										<span className="flex items-center gap-4">
-											<span className="font-mono text-[10px] text-accent">{String(index + 1).padStart(2, "0")}</span>
-											<span className="font-display text-xl uppercase transition-colors group-hover:text-accent">{social.label}</span>
-										</span>
-										<span className="flex items-center gap-2 text-right">
-											<span className="label">{social.handle}</span>
-											<ArrowUpRight size={15} />
-										</span>
-									</a>
-								))}
-							</div>
-						</Reveal>
-
-						<Reveal delay={200} className="mt-8 flex items-start gap-3">
-							<Crosshair className="mt-0.5 h-5 w-5 shrink-0 text-muted" />
-							<p className="label leading-relaxed">
-								{profile.base} — OUVERT AUX ÉCHANGES
-							</p>
-						</Reveal>
+										<Icon size={18} /> {social.label} <ArrowUpRight size={15} />
+									</motion.a>
+								);
+							})}
+						</div>
 					</div>
 
 					<div className="lg:col-span-7">
-						<Reveal delay={60}>
-							<form
-								onSubmit={handleSubmit}
-								className="border-y border-line bg-transparent"
-							>
-								<div className="flex items-center justify-between border-b border-line px-4 py-2">
-									<span className="label-strong">BON DE DEMANDE</span>
-									<span className="label">FORM. 04-A</span>
+						<form onSubmit={handleSubmit} className="chat-panel">
+							<div className="chat-panel-header">
+								<img src={profile.photo} alt="" className="h-11 w-11 rounded-full border-[3px] border-[#111] object-cover" />
+								<div>
+									<p className="font-extrabold">Briwel</p>
+									<p className="text-sm font-semibold">À l&apos;écoute à Cotonou</p>
 								</div>
+								<span className="ml-auto flex items-center gap-2 text-sm font-bold">
+									<i className="online-indicator" /> en ligne
+								</span>
+							</div>
 
-								<div className="grid sm:grid-cols-2">
-									<div 									className="border-b border-line p-4 sm:border-r">
-										<label htmlFor="name" className="label">
-											ÉMETTEUR / NOM
-										</label>
-										<input
-											id="name"
-											name="name"
-											type="text"
-											required
-											autoComplete="name"
-											value={form.name}
-											onChange={handleChange}
-											placeholder="Votre nom"
-											className="field mt-1 px-0 pb-0 pt-2"
-										/>
-									</div>
-
-									<div className="border-b border-line p-4">
-										<label htmlFor="email" className="label">
-											COURRIEL
-										</label>
-										<input
-											id="email"
-											name="email"
-											type="email"
-											required
-											autoComplete="email"
-											value={form.email}
-											onChange={handleChange}
-											placeholder="vous@exemple.com"
-											className="field mt-1 px-0 pb-0 pt-2"
-										/>
-									</div>
-								</div>
-
-								<div className="border-b border-line p-4">
-									<label htmlFor="message" className="label">
-										DESCRIPTION DU BESOIN
-									</label>
-									<textarea
-										id="message"
-										name="message"
-										required
-										rows={5}
-										value={form.message}
-										onChange={handleChange}
-										placeholder="Quelques lignes sur votre projet…"
-										className="field mt-1 resize-none px-0 pb-0 pt-2"
-									/>
-								</div>
-
-								<div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-									<button
-										type="submit"
-										disabled={status === "sending"}
-										className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
-									>
-										{status === "sending"
-											? "TRANSMISSION…"
-											: "TRANSMETTRE LE BON"}
-									</button>
-									<p className="label">RÉPONSE PAR E-MAIL</p>
-								</div>
-
-								<div aria-live="polite" className="px-4 pb-4">
-									{status === "success" && (
-										<p className="label text-accent">
-											BON REÇU — MESSAGE ENVOYÉ. MERCI.
-										</p>
+							<div className="chat-messages" aria-live="polite">
+								<AnimatePresence initial={false}>
+									{questions.slice(0, step + 1).map((question, index) => (
+										<motion.div
+											key={`question-${index}`}
+											className="chat-line"
+											initial={{ opacity: 0, y: 18, scale: 0.94 }}
+											animate={{ opacity: 1, y: 0, scale: 1 }}
+											transition={{ type: "spring", stiffness: 230, damping: 20 }}
+										>
+											<div className="chat-avatar">BD</div>
+											<p className="chat-bubble">{question}</p>
+										</motion.div>
+									))}
+									{step > 0 && (
+										<motion.p key={`answer-${step - 1}`} className="chat-answer" initial={{ opacity: 0, x: 25 }} animate={{ opacity: 1, x: 0 }}>
+											{step > 1 ? form.name : form.name}
+											<Check size={16} />
+										</motion.p>
 									)}
-									{status === "error" && (
-										<p className="label text-accent">
-											ÉCHEC DE TRANSMISSION — ÉCRIVEZ À{" "}
-											<a
-												href={`mailto:${profile.email}`}
-												className="underline underline-offset-2"
-											>
-												{profile.email}
-											</a>
-										</p>
+									{step > 1 && (
+										<motion.p key="email-answer" className="chat-answer" initial={{ opacity: 0, x: 25 }} animate={{ opacity: 1, x: 0 }}>
+											{form.email} <Check size={16} />
+										</motion.p>
 									)}
-								</div>
-							</form>
-						</Reveal>
+								</AnimatePresence>
+
+								<AnimatePresence mode="wait" initial={false}>
+									{status !== "success" && (
+										<motion.div
+											key={field.name}
+											className="chat-input-row"
+											initial={{ opacity: 0, y: 15 }}
+											animate={{ opacity: 1, y: 0 }}
+											exit={{ opacity: 0, y: -10 }}
+											transition={{ type: "spring", stiffness: 220, damping: 20 }}
+										>
+											<label className="sr-only" htmlFor={`chat-${field.name}`}>{questions[step]}</label>
+											{field.type === "textarea" ? (
+												<textarea
+													id={`chat-${field.name}`}
+													data-current-field="true"
+													name={field.name}
+													required
+													rows={3}
+													value={form.message}
+													onChange={handleChange}
+													placeholder={field.placeholder}
+													className="chat-input resize-y"
+												/>
+											) : (
+												<input
+													id={`chat-${field.name}`}
+													data-current-field="true"
+													name={field.name}
+													type={field.type}
+													required
+													autoComplete={field.autoComplete}
+													value={form[field.name]}
+													onChange={handleChange}
+													onKeyDown={handleEnter}
+													placeholder={field.placeholder}
+													className="chat-input"
+												/>
+											)}
+											{step < 2 ? (
+												<button type="button" onClick={advance} className="send-button" aria-label="Continuer">
+													<ArrowUpRight size={21} />
+												</button>
+											) : (
+												<button type="submit" disabled={status === "sending"} className="send-button" aria-label="Envoyer le message">
+													<Send size={20} />
+												</button>
+											)}
+										</motion.div>
+									)}
+								</AnimatePresence>
+								{error && <p className="form-note" role="alert">{error}</p>}
+								{status === "sending" && <p className="form-note">J&apos;envoie ton message…</p>}
+								{status === "success" && (
+									<motion.p className="success-bubble" initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 280, damping: 12 }}>
+										Message envoyé ! Merci, {successName || "à bientôt"} 🎉
+									</motion.p>
+								)}
+								{status === "error" && (
+									<p className="form-note" role="alert">
+										L&apos;envoi a échoué. Écris-moi à <a href={`mailto:${profile.email}`}>{profile.email}</a>
+									</p>
+								)}
+							</div>
+						</form>
 					</div>
 				</div>
 			</div>
