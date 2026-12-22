@@ -16,7 +16,6 @@
 	--pop-black: #111111;
 	--pop-white: #FFFFFF;
 	color-scheme: light;
-	scroll-behavior: smooth;
 	scroll-padding-top: 5rem;
 	-webkit-text-size-adjust: 100%;
 }
@@ -252,6 +251,7 @@ html[data-mode="dark"] :focus-visible {
 	gap: clamp(1.5rem, 4vw, 4rem);
 	margin-top: 2.5rem;
 	padding: 0 7vw;
+	will-change: transform;
 }
 
 .project-card {
@@ -378,6 +378,12 @@ button.project-card {
 
 .mobile-projects {
 	height: min(610px, 72svh);
+	touch-action: pan-y;
+}
+
+.mobile-projects .project-card-active {
+	touch-action: pan-y;
+	will-change: transform, opacity;
 }
 
 .mobile-projects .project-card {
