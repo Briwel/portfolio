@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Lenis from "lenis";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const SECTION_COLORS = {
 	accueil: "#FFD60A",
@@ -44,20 +47,24 @@ export default function GlobalMotion() {
 	const finishLoading = useCallback(() => setLoading(false), []);
 
 	useEffect(() => {
-		const lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: true });
-		let frame;
-		const raf = (time) => {
-			lenis.raf(time);
-			frame = requestAnimationFrame(raf);
-		};
+		const lenis = new Lenis({
+			duration: 0.95,
+			smoothWheel: true,
+			syncTouch: false,
+		});
+		lenis.on("scroll", ScrollTrigger.update);
+		const updateLenis = (time) => lenis.raf(time * 1000);
+		gsap.ticker.add(updateLenis);
+		gsap.ticker.lagSmoothing(0);
+
 		const stopScroll = () => lenis.stop();
 		const resumeScroll = () => lenis.start();
-		frame = requestAnimationFrame(raf);
 		window.addEventListener("bd:modal-open", stopScroll);
 		window.addEventListener("bd:modal-close", resumeScroll);
 
 		return () => {
-			cancelAnimationFrame(frame);
+			lenis.off("scroll", ScrollTrigger.update);
+			gsap.ticker.remove(updateLenis);
 			window.removeEventListener("bd:modal-open", stopScroll);
 			window.removeEventListener("bd:modal-close", resumeScroll);
 			lenis.destroy();

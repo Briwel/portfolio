@@ -27,6 +27,7 @@ export default function Contact() {
 		const { name, value } = event.target;
 		setForm((current) => ({ ...current, [name]: value }));
 		setError("");
+		if (status === "error") setStatus("idle");
 	};
 
 	const advance = () => {
@@ -45,11 +46,16 @@ export default function Contact() {
 
 	const handleSubmit = async (event) => {
 		event.preventDefault();
+		const trimmedName = form.name.trim();
+		const trimmedEmail = form.email.trim();
+		const trimmedMessage = form.message.trim();
+
 		const emailCheck = document.createElement("input");
 		emailCheck.type = "email";
-		emailCheck.value = form.email;
+		emailCheck.required = true;
+		emailCheck.value = trimmedEmail;
 
-		if (!form.name.trim()) {
+		if (!trimmedName) {
 			setStep(0);
 			setError("Dis-moi d'abord ton nom 🙂");
 			return;
@@ -59,29 +65,47 @@ export default function Contact() {
 			setError("Vérifie le format de ton adresse e-mail.");
 			return;
 		}
-		if (!form.message.trim()) {
+		if (!trimmedMessage) {
 			setError("Raconte-moi un peu ton projet.");
 			return;
 		}
 
+		setError("");
 		setStatus("sending");
 		try {
-			const data = new FormData();
-			data.append("name", form.name);
-			data.append("email", form.email);
-			data.append("message", form.message);
-			data.append("_subject", "Nouveau message depuis le portfolio");
-			data.append("_captcha", "false");
-			data.append("_template", "table");
-
-			await fetch(`https://formsubmit.co/${profile.email}`, {
+			const response = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
 				method: "POST",
-				body: data,
-				mode: "no-cors",
+				headers: {
+					"Content-Type": "application/json",
+					Accept: "application/json",
+				},
+				body: JSON.stringify({
+					name: trimmedName,
+					email: trimmedEmail,
+					_replyto: trimmedEmail,
+					message: trimmedMessage,
+					_subject: `Nouveau message portfolio — ${trimmedName}`,
+					_captcha: "false",
+					_template: "table",
+				}),
 			});
 
+			const result = await response.json().catch(() => ({}));
+			const sent = response.ok && (result.success === true || result.success === "true");
+
+			if (!sent) {
+				const serverMessage = typeof result.message === "string" ? result.message : "";
+				if (/activation/i.test(serverMessage)) {
+					setError("Le formulaire attend encore son activation par e-mail (vérifie ta boîte de réception et tes spams).");
+				} else if (serverMessage) {
+					setError(serverMessage);
+				}
+				setStatus("error");
+				return;
+			}
+
 			setStatus("success");
-			setSuccessName(form.name);
+			setSuccessName(trimmedName);
 			setForm(EMPTY_FORM);
 			setStep(0);
 			window.dispatchEvent(new Event("bd:contact-success"));
@@ -163,8 +187,8 @@ export default function Contact() {
 										</motion.div>
 									))}
 									{step > 0 && (
-										<motion.p key={`answer-${step - 1}`} className="chat-answer" initial={{ opacity: 0, x: 25 }} animate={{ opacity: 1, x: 0 }}>
-											{step > 1 ? form.name : form.name}
+										<motion.p key="name-answer" className="chat-answer" initial={{ opacity: 0, x: 25 }} animate={{ opacity: 1, x: 0 }}>
+											{form.name}
 											<Check size={16} />
 										</motion.p>
 									)}
@@ -226,11 +250,20 @@ export default function Contact() {
 									)}
 								</AnimatePresence>
 								{error && <p className="form-note" role="alert">{error}</p>}
-								{status === "sending" && <p className="form-note">J&apos;envoie ton message…</p>}
+								{status === "sending" && <p className="m-0 font-bold text-[#111]/70">J&apos;envoie ton message…</p>}
 								{status === "success" && (
-									<motion.p className="success-bubble" initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 280, damping: 12 }}>
-										Message envoyé ! Merci, {successName || "à bientôt"} 🎉
-									</motion.p>
+									<div className="flex flex-col items-start gap-3">
+										<motion.p className="success-bubble" initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 280, damping: 12 }}>
+											Message envoyé ! Merci, {successName || "à bientôt"} 🎉
+										</motion.p>
+										<button
+											type="button"
+											onClick={() => { setStatus("idle"); setError(""); }}
+											className="text-sm font-extrabold underline underline-offset-4"
+										>
+											Envoyer un autre message
+										</button>
+									</div>
 								)}
 								{status === "error" && (
 									<p className="form-note" role="alert">

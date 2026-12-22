@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,40 +9,34 @@ import CoverMedia from "./CoverMedia";
 gsap.registerPlugin(ScrollTrigger);
 
 const cardColors = ["#FFFFFF", "#FF9F1C", "#FF5C8A", "#00D18F"];
+const SWIPE_DISTANCE_THRESHOLD = 65;
+const SWIPE_VELOCITY_THRESHOLD = 350;
 
 function haptic() {
 	if ("vibrate" in navigator) navigator.vibrate(10);
 }
 
-function ProjectCard({ project, index, onOpen, isTop = false, stackOffset = 0, onDragEnd, exitSide = 1 }) {
+function useIsDesktop() {
+	const [isDesktop, setIsDesktop] = useState(() =>
+		typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : true,
+	);
+
+	useEffect(() => {
+		const media = window.matchMedia("(min-width: 1024px)");
+		const onChange = (event) => setIsDesktop(event.matches);
+		setIsDesktop(media.matches);
+		media.addEventListener("change", onChange);
+		return () => media.removeEventListener("change", onChange);
+	}, []);
+
+	return isDesktop;
+}
+
+function CardInner({ project }) {
 	const online = project.state === "LIVRÉ";
-	const Tag = isTop ? motion.button : motion.div;
 
 	return (
-		<Tag
-			type={isTop ? "button" : undefined}
-			tabIndex={isTop ? 0 : -1}
-			aria-hidden={!isTop || undefined}
-			onClick={isTop ? (event) => onOpen(project.slug, { x: event.clientX, y: event.clientY }) : undefined}
-			onDragEnd={isTop ? onDragEnd : undefined}
-			drag={isTop ? "x" : false}
-			dragConstraints={{ left: 0, right: 0 }}
-			dragElastic={0.92}
-			whileDrag={isTop ? { scale: 1.03, rotate: 2 } : undefined}
-			initial={{ scale: 0.88, y: 34, rotate: (index % 2 ? 1 : -1) * 2, opacity: 0 }}
-			animate={{
-				scale: 1 - stackOffset * 0.045,
-				y: stackOffset * 12,
-				rotate: stackOffset ? (stackOffset % 2 ? 2 : -2) : 0,
-				opacity: 1 - stackOffset * 0.12,
-				x: 0,
-			}}
-			exit={{ x: exitSide * 620, rotate: exitSide * 18, opacity: 0, transition: { duration: 0.24 } }}
-			transition={{ type: "spring", stiffness: 280, damping: 24 }}
-			className={`project-card ${isTop ? "project-card-active" : "project-card-under"}`}
-			style={{ "--card-color": cardColors[index % cardColors.length], zIndex: 5 - stackOffset }}
-			data-cursor="project"
-		>
+		<>
 			<div className="project-window">
 				<div className="window-bar">
 					<span /><span /><span />
@@ -72,6 +66,126 @@ function ProjectCard({ project, index, onOpen, isTop = false, stackOffset = 0, o
 					Découvrir le projet <ArrowUpRight size={17} />
 				</span>
 			</div>
+		</>
+	);
+}
+
+function DesktopProjectCard({ project, index, onOpen }) {
+	return (
+		<button
+			type="button"
+			onClick={(event) => onOpen(project.slug, { x: event.clientX, y: event.clientY })}
+			className="project-card project-card-active"
+			style={{ "--card-color": cardColors[index % cardColors.length] }}
+			data-cursor="project"
+		>
+			<CardInner project={project} />
+		</button>
+	);
+}
+
+const mobileCardVariants = {
+	initial: {
+		scale: 0.88,
+		y: 34,
+		opacity: 0,
+	},
+	exit: (direction) => ({
+		x: direction * Math.max(540, (typeof window !== "undefined" ? window.innerWidth : 480) + 180),
+		opacity: 0,
+		transition: {
+			duration: 0.28,
+			ease: [0.22, 1, 0.36, 1],
+		},
+	}),
+};
+
+function clampRotation(value) {
+	return Math.max(-20, Math.min(20, value));
+}
+
+function MobileProjectCard({ project, index, stackOffset, isTop, onOpen, onSwipe, exitSide }) {
+	const x = useMotionValue(0);
+	const targetBaseRotate = stackOffset ? (stackOffset % 2 ? 2 : -2) : 0;
+	const baseRotate = useMotionValue(targetBaseRotate);
+	const totalRotate = useTransform([x, baseRotate], ([latestX, latestBase]) =>
+		clampRotation(latestBase + (latestX / 240) * 14),
+	);
+	const didDragRef = useRef(false);
+
+	useEffect(() => {
+		const controls = animate(baseRotate, targetBaseRotate, {
+			type: "spring",
+			stiffness: 320,
+			damping: 28,
+			mass: 0.9,
+		});
+		return () => controls.stop();
+	}, [targetBaseRotate, baseRotate]);
+
+	const handleDragStart = () => {
+		didDragRef.current = false;
+	};
+
+	const handleDrag = (_, info) => {
+		if (Math.abs(info.offset.x) > 8) didDragRef.current = true;
+	};
+
+	const handleDragEnd = (_, info) => {
+		const farEnough = Math.abs(info.offset.x) >= SWIPE_DISTANCE_THRESHOLD;
+		const fastEnough = Math.abs(info.velocity.x) >= SWIPE_VELOCITY_THRESHOLD;
+		if (!farEnough && !fastEnough) return;
+		didDragRef.current = true;
+		const throwDirection = Math.sign(info.offset.x || info.velocity.x) || -1;
+		onSwipe(throwDirection);
+	};
+
+	const handleClick = (event) => {
+		if (didDragRef.current) {
+			didDragRef.current = false;
+			event.preventDefault();
+			return;
+		}
+		onOpen(project.slug, { x: event.clientX, y: event.clientY });
+	};
+
+	const Tag = isTop ? motion.button : motion.div;
+
+	return (
+		<Tag
+			type={isTop ? "button" : undefined}
+			tabIndex={isTop ? 0 : -1}
+			aria-hidden={!isTop || undefined}
+			onClick={isTop ? handleClick : undefined}
+			drag={isTop ? "x" : false}
+			dragDirectionLock
+			dragSnapToOrigin
+			dragElastic={0.85}
+			dragTransition={{ bounceStiffness: 340, bounceDamping: 28 }}
+			onDragStart={isTop ? handleDragStart : undefined}
+			onDrag={isTop ? handleDrag : undefined}
+			onDragEnd={isTop ? handleDragEnd : undefined}
+			whileDrag={isTop ? { scale: 1.02 } : undefined}
+			variants={mobileCardVariants}
+			initial="initial"
+			animate={{
+				scale: 1 - stackOffset * 0.045,
+				y: stackOffset * 12,
+				opacity: 1 - stackOffset * 0.12,
+			}}
+			exit="exit"
+			custom={exitSide}
+			transition={{ type: "spring", stiffness: 320, damping: 28, mass: 0.9 }}
+			className={`project-card ${isTop ? "project-card-active" : "project-card-under"}`}
+			style={{
+				"--card-color": cardColors[index % cardColors.length],
+				zIndex: 5 - stackOffset,
+				x,
+				rotate: totalRotate,
+			}}
+			data-cursor="project"
+		>
+			<CardInner project={project} />
 		</Tag>
 	);
 }
@@ -79,15 +193,17 @@ function ProjectCard({ project, index, onOpen, isTop = false, stackOffset = 0, o
 export default function Projects({ onOpen }) {
 	const sectionRef = useRef(null);
 	const trackRef = useRef(null);
+	const isDesktop = useIsDesktop();
 	const [activeIndex, setActiveIndex] = useState(0);
-	const [exitSide, setExitSide] = useState(1);
+	const [exitSide, setExitSide] = useState(-1);
 
 	useEffect(() => {
-		const media = gsap.matchMedia();
-		media.add("(min-width: 1024px)", () => {
-			const section = sectionRef.current;
-			const track = trackRef.current;
-			if (!section || !track) return;
+		if (!isDesktop) return undefined;
+		const section = sectionRef.current;
+		const track = trackRef.current;
+		if (!section || !track) return undefined;
+
+		const ctx = gsap.context(() => {
 			const travel = () => Math.max(0, track.scrollWidth - window.innerWidth + 96);
 			gsap.to(track, {
 				x: () => -travel(),
@@ -97,27 +213,40 @@ export default function Projects({ onOpen }) {
 					start: "top top",
 					end: () => `+=${travel()}`,
 					pin: true,
-					scrub: 0.8,
+					scrub: 0.35,
+					anticipatePin: 1,
 					invalidateOnRefresh: true,
 				},
 			});
+		}, section);
+
+		let active = true;
+		document.fonts?.ready.then(() => {
+			if (active) ScrollTrigger.refresh();
 		});
-		return () => media.revert();
-	}, []);
 
-	const nextCard = (direction = 1) => {
+		return () => {
+			active = false;
+			ctx.revert();
+		};
+	}, [isDesktop]);
+
+	const handleSwipe = (throwDirection) => {
 		haptic();
-		setExitSide(direction);
-		window.setTimeout(() => {
-			setActiveIndex((current) => (current + 1) % projects.length);
-			setExitSide(direction);
-		}, 180);
+		setExitSide(throwDirection);
+		const step = throwDirection < 0 ? 1 : -1;
+		setActiveIndex((current) => (current + step + projects.length) % projects.length);
 	};
 
-	const onDragEnd = (event, info) => {
-		if (Math.abs(info.offset.x) < 70 && Math.abs(info.velocity.x) < 450) return;
-		nextCard(Math.sign(info.offset.x || info.velocity.x) || 1);
+	const goToProject = (targetIndex) => {
+		if (targetIndex === activeIndex) return;
+		haptic();
+		const direction = targetIndex > activeIndex ? -1 : 1;
+		setExitSide(direction);
+		setActiveIndex(targetIndex);
 	};
+
+	const nextCard = () => handleSwipe(-1);
 
 	return (
 		<section
@@ -142,52 +271,58 @@ export default function Projects({ onOpen }) {
 				</motion.span>
 			</div>
 
-			<div ref={trackRef} className="project-track hidden lg:flex">
-				{projects.map((project, index) => (
-					<ProjectCard
-						key={project.slug}
-						project={project}
-						index={index}
-						onOpen={onOpen}
-						isTop
-					/>
-				))}
-			</div>
-
-			<div className="mobile-projects relative mx-auto mt-8 h-[610px] max-w-[540px] lg:hidden">
-				<AnimatePresence initial={false} mode="sync">
-					{Array.from({ length: Math.min(3, projects.length) }, (_, offset) => {
-						const index = (activeIndex + offset) % projects.length;
-						return (
-							<ProjectCard
-								key={projects[index].slug}
-								project={projects[index]}
-								index={index}
-								onOpen={onOpen}
-								isTop={offset === 0}
-								stackOffset={offset}
-								onDragEnd={onDragEnd}
-								exitSide={exitSide}
-							/>
-						);
-					})}
-				</AnimatePresence>
-			</div>
-
-			<div className="mobile-project-controls mx-auto mt-4 flex max-w-[540px] items-center justify-between lg:hidden">
-				<div className="flex gap-2" role="group" aria-label="Progression des projets">
+			{isDesktop ? (
+				<div ref={trackRef} className="project-track flex">
 					{projects.map((project, index) => (
-						<span
+						<DesktopProjectCard
 							key={project.slug}
-							className={`h-3 w-3 rounded-full border-2 border-[#111] ${index === activeIndex ? "bg-pop-yellow" : "bg-white"}`}
-							aria-current={index === activeIndex ? "step" : undefined}
+							project={project}
+							index={index}
+							onOpen={onOpen}
 						/>
 					))}
 				</div>
-				<button type="button" onClick={() => nextCard(1)} className="pop-button bg-white">
-					Suivant <ArrowRight size={18} />
-				</button>
-			</div>
+			) : (
+				<>
+					<div className="mobile-projects relative mx-auto mt-8 h-[610px] max-w-[540px]">
+						<AnimatePresence initial={false} mode="sync" custom={exitSide}>
+							{Array.from({ length: Math.min(3, projects.length) }, (_, offset) => {
+								const index = (activeIndex + offset) % projects.length;
+								return (
+									<MobileProjectCard
+										key={projects[index].slug}
+										project={projects[index]}
+										index={index}
+										onOpen={onOpen}
+										isTop={offset === 0}
+										stackOffset={offset}
+										onSwipe={handleSwipe}
+										exitSide={exitSide}
+									/>
+								);
+							})}
+						</AnimatePresence>
+					</div>
+
+					<div className="mobile-project-controls mx-auto mt-4 flex max-w-[540px] items-center justify-between">
+						<div className="flex gap-2" role="group" aria-label="Progression des projets">
+							{projects.map((project, index) => (
+								<button
+									key={project.slug}
+									type="button"
+									onClick={() => goToProject(index)}
+									className={`h-3.5 w-3.5 rounded-full border-2 border-[#111] transition-transform active:scale-90 ${index === activeIndex ? "scale-110 bg-pop-yellow" : "bg-white"}`}
+									aria-label={`Afficher ${project.title}`}
+									aria-current={index === activeIndex ? "step" : undefined}
+								/>
+							))}
+						</div>
+						<button type="button" onClick={nextCard} className="pop-button bg-white">
+							Suivant <ArrowRight size={18} />
+						</button>
+					</div>
+				</>
+			)}
 
 			<div className="mx-auto mt-8 flex max-w-[1440px] items-center justify-between gap-4">
 				<p className="flex items-center gap-2 text-sm font-bold text-white">
