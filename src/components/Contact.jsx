@@ -73,32 +73,42 @@ export default function Contact() {
 		setError("");
 		setStatus("sending");
 		try {
+			const data = new FormData();
+			data.append("name", trimmedName);
+			data.append("email", trimmedEmail);
+			data.append("_replyto", trimmedEmail);
+			data.append("message", trimmedMessage);
+			data.append("_subject", `Nouveau message portfolio — ${trimmedName}`);
+			data.append("_captcha", "false");
+			data.append("_template", "table");
+
 			const response = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
 				method: "POST",
 				headers: {
-					"Content-Type": "application/json",
 					Accept: "application/json",
 				},
-				body: JSON.stringify({
-					name: trimmedName,
-					email: trimmedEmail,
-					_replyto: trimmedEmail,
-					message: trimmedMessage,
-					_subject: `Nouveau message portfolio — ${trimmedName}`,
-					_captcha: "false",
-					_template: "table",
-				}),
+				body: data,
 			});
 
-			const result = await response.json().catch(() => ({}));
+			const rawText = await response.text();
+			let result = {};
+			try {
+				result = rawText ? JSON.parse(rawText) : {};
+			} catch {
+				console.error("FormSubmit non-JSON response:", response.status, rawText.slice(0, 300));
+			}
+
 			const sent = response.ok && (result.success === true || result.success === "true");
 
 			if (!sent) {
 				const serverMessage = typeof result.message === "string" ? result.message : "";
+				console.error("FormSubmit rejected submission:", response.status, result);
 				if (/activation/i.test(serverMessage)) {
 					setError("Le formulaire attend encore son activation par e-mail (vérifie ta boîte de réception et tes spams).");
 				} else if (serverMessage) {
 					setError(serverMessage);
+				} else {
+					setError(`Le service d'envoi n'a pas accepté la requête (HTTP ${response.status || "inconnu"}).`);
 				}
 				setStatus("error");
 				return;
@@ -109,7 +119,9 @@ export default function Contact() {
 			setForm(EMPTY_FORM);
 			setStep(0);
 			window.dispatchEvent(new Event("bd:contact-success"));
-		} catch {
+		} catch (err) {
+			console.error("FormSubmit network error:", err);
+			setError("Impossible de joindre le service d'envoi (connexion lente, bloqué par un bloqueur de pub ou service indisponible).");
 			setStatus("error");
 		}
 	};
